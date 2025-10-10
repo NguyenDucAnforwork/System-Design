@@ -1,20 +1,36 @@
-<% if(typeof errors!='undefined' ) { %>
-    <% errors.forEach(function(error){ %>
-        <p>
-            <%= error.msg %>
-        </p>
-        <% }) %>
-            <% } %>
+<% if(typeof errors!='undefined' && errors.length > 0) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Error!</strong>
+        <ul class="mb-0 mt-2">
+            <% errors.forEach(function(error){ %>
+                <li><%= error.msg %></li>
+            <% }) %>
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<% } %>
 
-<% if(success_msg!='' ) { %>
-    <p>
-        <%=success_msg %>
-    </p>
-    <% } %>
+<% if(success_msg && success_msg != '') { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Success!</strong> <%= success_msg %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<% } %>
 
-<% if(error_msg != '') { %>
-    <%= error_msg %> 
-    <% } %> 
-    <% if(error != '') { %>
-    <%= error %>
-    <% } %>
+<% if(error_msg && error_msg != '') { %>
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <strong>Warning!</strong> <%= error_msg %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<% } %>
+
+<% if(error && error != '') { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-times-circle me-2"></i>
+        <strong>Error!</strong> <%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<% } %>

@@ -1,50 +1,282 @@
-<h1>
-    Name: <%= movie.name %> 
-</h1>
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/mdb">
+            <i class="fas fa-film me-2"></i>MDB Lite
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/mdb/movies">
+                        <i class="fas fa-video me-1"></i>Movies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/blog">
+                        <i class="fas fa-blog me-1"></i>Blogs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/ratings">
+                        <i class="fas fa-star me-1"></i>Ratings
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i>Account
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/mdb/profile">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a></li>
+                        <li><a class="dropdown-item" href="/mdb/comment">
+                            <i class="fas fa-comments me-2"></i>My Comments
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-<p>
-    <strong>Duration:</strong> <%= movie.duration %> <br>
-    <strong>Language:</strong> <%= movie.language %> <br>
-    <strong>Release date:</strong> <%= movie.releaseDate %> <br> 
-</p>
+<div class="content-wrapper" style="margin-top: 100px;">
+    <div class="container">
+        <!-- Movie Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-5 mb-3">
+                                <i class="fas fa-film me-3"></i><%= movie.name %>
+                            </h1>
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="/mdb" class="text-white-50">Home</a></li>
+                                    <li class="breadcrumb-item"><a href="/mdb/movies" class="text-white-50">Movies</a></li>
+                                    <li class="breadcrumb-item active text-white" aria-current="page"><%= movie.name %></li>
+                                </ol>
+                            </nav>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <% if(user.username === 'admin') { %>
+                                <div class="btn-group" role="group">
+                                    <a href="/mdb/movies/edit/<%= movie.name %>" class="btn btn-warning">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </a>
+                                    <a href="/mdb/movies/delete/<%= movie.name %>" 
+                                       class="btn btn-danger"
+                                       onclick="return confirm('Are you sure you want to delete this movie?')">
+                                        <i class="fas fa-trash me-1"></i>Delete
+                                    </a>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<% if(user.username === 'admin') { %>
-    <a href="/mdb/movies/edit/<%= movie.name %>">Edit movie</a> <br>
-    <a href="/mdb/movies/delete/<%= movie.name %>">Delete movie</a> 
-<% } %> 
+        <div class="row">
+            <!-- Movie Details -->
+            <div class="col-lg-8">
+                <!-- Movie Information Card -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Movie Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="movie-poster bg-gradient d-flex align-items-center justify-content-center mb-3" 
+                                     style="height: 300px; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 10px;">
+                                    <i class="fas fa-film fa-6x text-white opacity-50"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="movie-details">
+                                    <div class="detail-item mb-3">
+                                        <h6 class="text-muted mb-1">
+                                            <i class="fas fa-clock me-2"></i>Duration
+                                        </h6>
+                                        <p class="mb-0 fs-5"><%= movie.duration %></p>
+                                    </div>
+                                    
+                                    <div class="detail-item mb-3">
+                                        <h6 class="text-muted mb-1">
+                                            <i class="fas fa-language me-2"></i>Language
+                                        </h6>
+                                        <p class="mb-0 fs-5"><%= movie.language %></p>
+                                    </div>
+                                    
+                                    <div class="detail-item mb-3">
+                                        <h6 class="text-muted mb-1">
+                                            <i class="fas fa-calendar me-2"></i>Release Date
+                                        </h6>
+                                        <p class="mb-0 fs-5"><%= movie.releaseDate %></p>
+                                    </div>
 
-<div>
-    <a href="/mdb/movies/<%= movie.name %>/ratings">View Ratings of the movie</a>
+                                    <div class="mt-4">
+                                        <a href="/mdb/movies/<%= movie.name %>/ratings" class="btn btn-primary">
+                                            <i class="fas fa-star me-2"></i>View Ratings
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Blog Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-pen me-2"></i>Write a Blog About This Movie
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/mdb/movies/<%= movie.name %>/blog/add" method="post">
+                            <input type="hidden" name="name" value="<%= movie.name %>">
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label">
+                                    <i class="fas fa-heading me-2"></i>Blog Title
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="title" 
+                                       id="title"
+                                       placeholder="Enter an engaging title for your blog..." 
+                                       required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="content" class="form-label">
+                                    <i class="fas fa-edit me-2"></i>Content
+                                </label>
+                                <textarea class="form-control" 
+                                          name="content" 
+                                          id="content"
+                                          rows="6" 
+                                          placeholder="Share your thoughts about this movie..."
+                                          required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Publish Blog
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Related Blogs Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-blog me-2"></i>Related Blogs
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <% if(blogs && blogs.length > 0) { %>
+                            <div class="row">
+                                <% for(let blog of blogs) { %>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h6 class="card-title text-truncate" title="<%= blog.title %>">
+                                                    <%= blog.title %>
+                                                </h6>
+                                                <p class="card-text text-muted small">
+                                                    <i class="fas fa-user me-1"></i>By <%= blog.author || 'Anonymous' %>
+                                                </p>
+                                                <form action="/mdb/movies/<%= movie.name %>/blog" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="<%= blog._id %>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye me-1"></i>Read More
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-blog fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">No blogs yet</h6>
+                                <p class="text-muted">Be the first to write a blog about this movie!</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-bolt me-2"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/mdb/movies/<%= movie.name %>/ratings" class="btn btn-outline-warning">
+                                <i class="fas fa-star me-2"></i>Rate This Movie
+                            </a>
+                            <a href="/mdb/movies" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Movies
+                            </a>
+                            <a href="/mdb/" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i>Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movie Stats -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Statistics
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-item d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="fas fa-blog me-2 text-info"></i>Blogs</span>
+                            <span class="badge bg-info"><%= blogs ? blogs.length : 0 %></span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="fas fa-star me-2 text-warning"></i>Ratings</span>
+                            <span class="badge bg-warning">Coming Soon</span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-comments me-2 text-success"></i>Comments</span>
+                            <span class="badge bg-success">Coming Soon</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-
-<div>
-    <h2>Add a blog related to the movie</h2>
-    <form action="/mdb/movies/<%= movie.name %>/blog/add" method="post">
-        <input type="hidden" name="name" value="<%= movie.name %>">
-
-        <label for="title">Title:</label>
-        <input type="text" name="title" placeholder="Title">
-        <br>
-        <label for="content">Content:</label><br>
-        <textarea name="content" cols="50" rows="10" placeholder="Content"></textarea>
-        <br>
-        <input type="submit" value="Add">
-    </form>
-</div>
-
-<div>
-    <h2>Blogs related to the movie</h2>
-    <ul>
-        <% for(let blog of blogs) { %>
-            <li>
-                <form action="/mdb/movies/<%= movie.name %>/blog" method="post">
-                    <input type="hidden" name="id" value="<%= blog._id %>">
-                    <input type="submit" value="<%= blog.title %>">
-                </form>
-                <br>
-            </li>
-        <% } %> 
-    </ul>
-</div>
-<br>
-<a href="/mdb/">Home</a>

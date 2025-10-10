@@ -1,17 +1,87 @@
-<h1> Login </h1>
-<%- include ('../partials/messages') %>
+<div class="content-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="text-center mb-4">
+                    <h1 class="page-title">
+                        <i class="fas fa-film"></i> Welcome Back
+                    </h1>
+                    <p class="text-white-50">Sign in to your MDB Lite account</p>
+                </div>
 
-<form action="/auth/login" method="POST">
-    <div>
-        <label for="username">Username</label>
-        <input type="text" name="username" placeholder="Username" />
+                <div class="card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-user-circle fa-3x text-primary mb-2"></i>
+                            <h4 class="card-title">Login</h4>
+                        </div>
+
+                        <%- include ('../partials/messages') %>
+
+                        <form action="/auth/login" method="POST">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="username" 
+                                       id="username"
+                                       placeholder="Enter your username" 
+                                       required />
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control" 
+                                           name="password" 
+                                           id="password"
+                                           placeholder="Enter your password" 
+                                           required />
+                                    <button class="btn btn-outline-secondary" 
+                                            type="button" 
+                                            onclick="togglePassword()">
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center">
+                            <p class="mb-0">Don't have an account? 
+                                <a href="/auth/signup" class="text-decoration-none fw-bold">
+                                    Sign up here
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div>
-        <label for="password">Password</label>
-        <input type="password" name="password" placeholder="Password" />
+</div>
 
-    </div>
-    <button type="submit" class="btn btn-primary btn-block">Login</button>
-</form>
-
-<a href="/auth/signup">Signup</a>
+<script>
+function togglePassword() {
+    const passwordField = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.className = 'fas fa-eye-slash';
+    } else {
+        passwordField.type = 'password';
+        toggleIcon.className = 'fas fa-eye';
+    }
+}
+</script>

@@ -25,6 +25,7 @@ mongoose.connect(db, { useNewUrlParser: true, useUnifiedTopology: true })
 app.set('view engine', 'ejs');
 
 app.use(expressEjsLayout)
+app.use(express.static('public')) // Serve static files
 app.use(express.urlencoded({ extended: false }))
 app.use(session({
     secret: 'secret',

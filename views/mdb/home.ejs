@@ -1,24 +1,202 @@
-<h1> Welcome <%= user.name %></h1>
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/mdb">
+            <i class="fas fa-film me-2"></i>MDB Lite
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/mdb">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/movies">
+                        <i class="fas fa-video me-1"></i>Movies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/blog">
+                        <i class="fas fa-blog me-1"></i>Blogs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/ratings">
+                        <i class="fas fa-star me-1"></i>Ratings
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i><%= user.name %>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/mdb/profile/<%= user.username %>">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a></li>
+                        <li><a class="dropdown-item" href="/mdb/comment">
+                            <i class="fas fa-comments me-2"></i>My Comments
+                        </a></li>
+                        <% if(user.username === 'admin') { %>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/mdb/users/">
+                            <i class="fas fa-users me-2"></i>Manage Users
+                        </a></li>
+                        <% } %>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-<% if(user.username === 'admin') { %>
-    <a href="/mdb/movies/addMovie">Add Movie</a><br>
-    <a href="/mdb/users/">View all Users</a>
-<% } %>
+<div class="content-wrapper" style="margin-top: 100px;">
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="glass-card text-center">
+                    <h1 class="display-4 mb-3">
+                        <i class="fas fa-film me-3"></i>Welcome back, <%= user.name %>!
+                    </h1>
+                    <p class="lead mb-0">Discover, rate, and share your favorite movies</p>
+                </div>
+            </div>
+        </div>
 
-<br>
-<a href="/mdb/movies">All Movies</a>
+        <!-- Quick Stats -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                        <h5 class="card-title">Movies</h5>
+                        <p class="card-text text-muted">Browse collection</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                        <h5 class="card-title">Ratings</h5>
+                        <p class="card-text text-muted">Your reviews</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-blog fa-2x text-info mb-2"></i>
+                        <h5 class="card-title">Blogs</h5>
+                        <p class="card-text text-muted">Your articles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                        <h5 class="card-title">Comments</h5>
+                        <p class="card-text text-muted">Your discussions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<br>
-<a href="/mdb/profile/<%= user.username %>">Your profile</a>
+        <!-- Main Actions -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-rocket me-2"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <a href="/mdb/movies" class="btn btn-outline-primary w-100 py-3">
+                                    <i class="fas fa-video fa-lg mb-2 d-block"></i>
+                                    Browse All Movies
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/mdb/blog" class="btn btn-outline-info w-100 py-3">
+                                    <i class="fas fa-blog fa-lg mb-2 d-block"></i>
+                                    Your Blogs
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/mdb/ratings" class="btn btn-outline-warning w-100 py-3">
+                                    <i class="fas fa-star fa-lg mb-2 d-block"></i>
+                                    Your Ratings
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/mdb/comment" class="btn btn-outline-success w-100 py-3">
+                                    <i class="fas fa-comments fa-lg mb-2 d-block"></i>
+                                    Your Comments
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-<br>
-<a href="/mdb/blog">Your blogs</a>
+            <div class="col-lg-4">
+                <!-- User Profile Card -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-user-circle fa-4x text-primary"></i>
+                        </div>
+                        <h6 class="card-title"><%= user.name %></h6>
+                        <p class="card-text text-muted">@<%= user.username %></p>
+                        <a href="/mdb/profile/<%= user.username %>" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit me-1"></i>View Profile
+                        </a>
+                    </div>
+                </div>
 
-<br>
-<a href="/mdb/comment">Your comments</a>
-
-<br>
-<a href="/mdb/ratings">Your ratings</a>
-
-<br>
-<a href="/auth/logout">Logout</a>
+                <!-- Admin Panel (if admin) -->
+                <% if(user.username === 'admin') { %>
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-crown me-2"></i>Admin Panel
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/mdb/movies/addMovie" class="btn btn-danger">
+                                <i class="fas fa-plus me-2"></i>Add Movie
+                            </a>
+                            <a href="/mdb/users/" class="btn btn-outline-danger">
+                                <i class="fas fa-users me-2"></i>Manage Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
