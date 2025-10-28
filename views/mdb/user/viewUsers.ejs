@@ -1,19 +1,160 @@
-<h1>All Users</h1>
+<!-- Page Wrapper -->
+<div class="content-wrapper" style="margin-top: 100px;">
+  <div class="container">
 
-<div>
-    <ul>
-        <% for(let user of users) { %>
-            <% if(user.username != 'admin') { %> 
-                <li>
-                    <h3><%= user.username %></h3> 
-                    <a href="/mdb/profile/<%= user.username %>">View profile</a>
-                    <br>
-                </li>
-            <% } %> 
-        <% } %> 
-    </ul>
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12 d-flex align-items-center justify-content-between">
+        <div>
+          <h1 class="display-6 mb-1">
+            <i class="fas fa-users me-2"></i>All Users
+          </h1>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="/mdb" class="text-white-50">Home</a></li>
+              <li class="breadcrumb-item active text-white" aria-current="page">Users</li>
+            </ol>
+          </nav>
+        </div>
+        <div>
+          <a href="/mdb" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-2"></i>Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="row mb-3">
+      <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <div class="flex-grow-1">
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-search"></i></span>
+                  <input id="userSearch" type="text" class="form-control" placeholder="Search by username or name...">
+                </div>
+              </div>
+              <div>
+                <span class="badge bg-primary" id="userCountBadge">
+                  <i class="fas fa-user-friends me-1"></i>
+                  <span id="visibleCount"><%= (users || []).filter(u => u.username !== 'admin').length %></span> users
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>      
+    </div>
+
+    <!-- Users Grid -->
+    <div class="row g-4" id="usersContainer">
+      <% 
+        const displayUsers = (users || []).filter(u => u.username !== 'admin');
+        if (displayUsers.length > 0) { 
+      %>
+        <% for (let u of displayUsers) { %>
+          <div class="col-xl-3 col-lg-4 col-md-6 user-card" 
+               data-keywords="<%= (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase() %>">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-3"
+                       style="width:60px;height:60px;background:linear-gradient(45deg,#667eea,#764ba2);">
+                    <i class="fas fa-user text-white" style="font-size:22px;opacity:.9;"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h5 class="mb-1 text-truncate"><%= u.name || u.username %></h5>
+                    <div class="small text-muted text-truncate">
+                      <i class="fas fa-at me-1"></i><%= u.username %>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3 small">
+                  <div class="d-flex align-items-center text-muted">
+                    <i class="fas fa-envelope me-2"></i>
+                    <span class="text-truncate"><%= u.email || '—' %></span>
+                  </div>
+                </div>
+
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                  <a href="/mdb/profile/<%= u.username %>" class="btn btn-primary btn-sm">
+                    <i class="fas fa-id-badge me-1"></i>View Profile
+                  </a>
+                  <% if (typeof authUser !== 'undefined' && authUser && authUser.username === 'admin' && authUser.username !== u.username) { %>
+                    <form action="/mdb/users/delete" method="post" 
+                          onsubmit="return confirm('Delete user <%= u.username %>? This action cannot be undone.');">
+                      <input type="hidden" name="username" value="<%= u.username %>">
+                      <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-user-slash me-1"></i>Delete
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+              <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+              <h5 class="text-muted mb-1">No users found</h5>
+              <p class="text-muted mb-0">Try adding users or adjust your search.</p>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- No Results (hidden by default) -->
+    <div class="row" id="noResults" style="display:none;">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted mb-1">No matches</h5>
+            <p class="text-muted mb-0">Try a different keyword.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
+<!-- Little polish -->
+<script>
+  // Hover animation
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('mouseenter', () => c.style.transform = 'translateY(-4px)');
+    c.addEventListener('mouseleave', () => c.style.transform = 'translateY(0)');
+    c.style.transition = 'transform .15s ease';
+  });
 
-<br>
-<a href="/mdb/">Home</a>
+  // Client-side search filter
+  const searchInput = document.getElementById('userSearch');
+  const items = Array.from(document.querySelectorAll('#usersContainer .user-card'));
+  const noResults = document.getElementById('noResults');
+  const visibleCountEl = document.getElementById('visibleCount');
+
+  function applyFilter() {
+    const q = (searchInput.value || '').toLowerCase().trim();
+    let visible = 0;
+    items.forEach(card => {
+      const keys = card.getAttribute('data-keywords');
+      const show = !q || keys.includes(q);
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    visibleCountEl.textContent = String(visible);
+    noResults.style.display = (visible === 0) ? '' : 'none';
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+  }
+</script>

@@ -14,13 +14,17 @@ const RatingSchema = new Schema({
         required: false
     },
     user: {
-        type: UserSchema,
-        required: true
+        type: Schema.Types.ObjectId,
+        required: true,
+        ref: 'User'
     },
     movie: {
-        type: MovieSchema,
-        required: true
+        type: Schema.Types.ObjectId,
+        required: true,
+        ref: 'Movie'
     }
+}, {
+    timestamps: true  // This adds createdAt and updatedAt automatically
 })
 
 const Rating = mongoose.model('Rating', RatingSchema)

@@ -17,7 +17,16 @@ const MovieSchema = new Schema({
     releaseDate: {
         type: Date,
         required: true
-    }
+    },
+    videoUrl: {
+        type: String,
+        required: false
+    },
+
+    thumbnail: { 
+        type: String, 
+        required: false 
+    },
 })
 
 const Movie = mongoose.model('Movie', MovieSchema)

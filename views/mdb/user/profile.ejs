@@ -1,41 +1,162 @@
-<h1>Username: <%= user.username %> </h1>
-<p>
-    <strong>Name: </strong><%= user.name %> <br>
-    <strong>Email: </strong><%= user.email %> 
-</p>
+<!-- Page Wrapper -->
+<div class="content-wrapper" style="margin-top: 100px;">
+  <div class="container">
 
-<% if(authUser.username === user.username) { %> 
-    <div>
-        <h2>Edit Profile</h2>
-        <form action="/mdb/profile/<%= authUser.username %>" method="post">
-            <label for="name">Name</label>
-            <input required type="text" value="<%= authUser.name %>" name="name" placeholder="Name">
-            
-            <label for="email">Email</label>
-            <input required type="email" value="<%= authUser.email %>" name="email" placeholder="Email">
-            
-            <input required type="submit" value="Edit Profile">
-        </form>
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h1 class="display-6 mb-1">
+              <i class="fas fa-user-circle me-2"></i>Profile
+            </h1>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/mdb" class="text-white-50">Home</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page"><%= user.username %></li>
+              </ol>
+            </nav>
+          </div>
+          <div>
+            <a href="/mdb" class="btn btn-outline-secondary">
+              <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
-<% } %> 
-<br>
 
-<% if(authUser.username === 'admin') { %>
-    <form action="/mdb/users/delete" method="post">
-        <input type="hidden" name="username" value="<%= user.username %>">
-        <input type="submit" value="Delete user">
-    </form> 
-<% } %> 
+    <!-- Profile Row -->
+    <div class="row g-4">
 
+      <!-- Left: Profile card -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <div class="rounded-circle bg-gradient d-flex align-items-center justify-content-center me-3"
+                   style="width:72px;height:72px;background:linear-gradient(45deg,#667eea,#764ba2);">
+                <i class="fas fa-user text-white" style="font-size:28px;opacity:.9;"></i>
+              </div>
+              <div>
+                <h5 class="mb-1"><%= user.name || user.username %></h5>
+                <span class="badge bg-primary"><i class="fas fa-at me-1"></i><%= user.username %></span>
+              </div>
+            </div>
 
-<% if(authUser.username === user.username) { %> 
-<h2>Search a user</h2>
-<form action="/mdb/profile/search" method="post">
-    <label for="username">Search a user by username</label>
-    <input type="text" name="username" placeholder="Username">
-    <input type="submit" value="Search">
-</form>
-<% } %> 
+            <div class="list-group list-group-flush">
+              <div class="list-group-item px-0 d-flex align-items-center">
+                <i class="fas fa-id-card me-2 text-muted"></i>
+                <div>
+                  <div class="small text-muted">Name</div>
+                  <div class="fw-semibold"><%= user.name %></div>
+                </div>
+              </div>
+              <div class="list-group-item px-0 d-flex align-items-center">
+                <i class="fas fa-envelope me-2 text-muted"></i>
+                <div>
+                  <div class="small text-muted">Email</div>
+                  <div class="fw-semibold"><%= user.email %></div>
+                </div>
+              </div>
+            </div>
 
-<br>
-<a href="/mdb/">Home</a>
+            <% if (authUser && authUser.username === 'admin' && authUser.username !== user.username) { %>
+              <hr>
+              <form action="/mdb/users/delete" method="post" onsubmit="return confirm('Delete user <%= user.username %>? This action cannot be undone.');">
+                <input type="hidden" name="username" value="<%= user.username %>">
+                <button type="submit" class="btn btn-danger w-100">
+                  <i class="fas fa-user-slash me-2"></i>Delete User
+                </button>
+              </form>
+              <small class="text-muted d-block mt-2">
+                <i class="fas fa-shield-alt me-1"></i>Admin only
+              </small>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Forms -->
+      <div class="col-lg-8">
+        <div class="row g-4">
+
+          <!-- Edit Profile (only owner) -->
+          <% if (authUser && authUser.username === user.username) { %>
+          <div class="col-12">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0"><i class="fas fa-user-edit me-2 text-warning"></i>Edit Profile</h5>
+              </div>
+              <div class="card-body">
+                <form action="/mdb/profile/<%= authUser.username %>" method="post" class="row g-3">
+                  <div class="col-md-6">
+                    <label for="name" class="form-label">Name</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                      <input id="name" name="name" required type="text" class="form-control" placeholder="Your name"
+                             value="<%= authUser.name %>">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="email" class="form-label">Email</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                      <input id="email" name="email" required type="email" class="form-control" placeholder="you@example.com"
+                             value="<%= authUser.email %>">
+                    </div>
+                  </div>
+                  <div class="col-12 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-warning">
+                      <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
+          <!-- Search User (only owner) -->
+          <% if (authUser && authUser.username === user.username) { %>
+          <div class="col-12">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0"><i class="fas fa-search me-2 text-info"></i>Search a User</h5>
+              </div>
+              <div class="card-body">
+                <form action="/mdb/profile/search" method="post" class="row g-3">
+                  <div class="col-md-8">
+                    <label for="usernameSearch" class="form-label">Search by username</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fas fa-user"></i></span>
+                      <input id="usernameSearch" type="text" name="username" class="form-control" placeholder="Enter a username">
+                    </div>
+                  </div>
+                  <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                      <i class="fas fa-search me-2"></i>Search
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Small hover / motion polish -->
+<script>
+  // subtle card hover
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('mouseenter', () => c.style.transform = 'translateY(-4px)');
+    c.addEventListener('mouseleave', () => c.style.transform = 'translateY(0)');
+    c.style.transition = 'transform .15s ease';
+  });
+</script>

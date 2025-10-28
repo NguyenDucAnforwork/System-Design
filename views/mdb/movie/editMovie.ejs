@@ -1,20 +1,239 @@
-<h1>Editing movie</h1>
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/mdb">
+            <i class="fas fa-film me-2"></i>MDB Lite
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/mdb/movies">
+                        <i class="fas fa-video me-1"></i>Movies
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-<form action="/mdb/movies/edit/<%=movie.name%>" method="post">
-    <label for="name">Name of the Movie</label>
-    <input required type="text" value="<%= movie.name %>" name="name" placeholder="Name">
+<div class="content-wrapper" style="margin-top: 100px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <!-- Page Header -->
+                <div class="text-center mb-4">
+                    <h1 class="page-title">
+                        <i class="fas fa-edit me-3"></i>Edit Movie
+                    </h1>
+                    <p class="text-white-50">Update movie information</p>
+                </div>
 
-    <label for="duration">Duration(in minutes)</label>
-    <input required type="number" value="<%= movie.duration %>" name="duration" placeholder="Duration">
-    
-    <label for="language">Language</label>
-    <input required type="text" value="<%= movie.language %>" name="language" placeholder="Language">
+                <!-- Edit Movie Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-film me-2"></i>Movie Details
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/mdb/movies/edit/<%=movie.name%>" method="post" id="editMovieForm" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">
+                                        <i class="fas fa-tag me-2"></i>Movie Name *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="name" 
+                                           id="name"
+                                           value="<%= movie.name %>"
+                                           placeholder="Enter movie name" 
+                                           required>
+                                    <div class="form-text">Enter the official title of the movie</div>
+                                </div>
 
-    <label for="releaseDate">Release date</label>
-    <input required type="date" value="<%= movie.releaseDate %>" name="releaseDate" placeholder="Release date">
+                                <div class="col-md-6 mb-3">
+                                    <label for="duration" class="form-label">
+                                        <i class="fas fa-clock me-2"></i>Duration (minutes) *
+                                    </label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           name="duration" 
+                                           id="duration"
+                                           value="<%= movie.duration %>"
+                                           placeholder="120" 
+                                           min="1" 
+                                           max="500"
+                                           required>
+                                    <div class="form-text">Duration in minutes</div>
+                                </div>
+                            </div>
 
-    <input required type="submit" value="Edit Movie">
-</form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="language" class="form-label">
+                                        <i class="fas fa-language me-2"></i>Language *
+                                    </label>
+                                    <select class="form-select" name="language" id="language" required>
+                                        <option value="">Select Language</option>
+                                        <option value="English" <%= movie.language === 'English' ? 'selected' : '' %>>English</option>
+                                        <option value="Spanish" <%= movie.language === 'Spanish' ? 'selected' : '' %>>Spanish</option>
+                                        <option value="French" <%= movie.language === 'French' ? 'selected' : '' %>>French</option>
+                                        <option value="German" <%= movie.language === 'German' ? 'selected' : '' %>>German</option>
+                                        <option value="Italian" <%= movie.language === 'Italian' ? 'selected' : '' %>>Italian</option>
+                                        <option value="Japanese" <%= movie.language === 'Japanese' ? 'selected' : '' %>>Japanese</option>
+                                        <option value="Korean" <%= movie.language === 'Korean' ? 'selected' : '' %>>Korean</option>
+                                        <option value="Chinese" <%= movie.language === 'Chinese' ? 'selected' : '' %>>Chinese</option>
+                                        <option value="Hindi" <%= movie.language === 'Hindi' ? 'selected' : '' %>>Hindi</option>
+                                        <option value="Other" <%= movie.language === 'Other' ? 'selected' : '' %>>Other</option>
+                                    </select>
+                                    <div class="form-text">Primary language of the movie</div>
+                                </div>
 
-<br>
-<a href="/mdb/">Home</a>
+                                <div class="col-md-6 mb-3">
+                                    <label for="releaseDate" class="form-label">
+                                        <i class="fas fa-calendar me-2"></i>Release Date *
+                                    </label>
+                                    <input type="date" 
+                                           class="form-control" 
+                                           name="releaseDate" 
+                                           id="releaseDate"
+                                           value="<%= movie.releaseDate %>"
+                                           required>
+                                    <div class="form-text">Official release date</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="videoUrl" class="form-label">
+                                    <i class="fas fa-play me-2"></i>Video URL (YouTube)
+                                </label>
+                                <input type="url" 
+                                       class="form-control" 
+                                       name="videoUrl" 
+                                       id="videoUrl"
+                                       value="<%= movie.videoUrl || '' %>"
+                                       placeholder="https://www.youtube.com/watch?v=...">
+                                <div class="form-text">YouTube video URL for the movie trailer/full movie</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="thumbnail" class="form-label">
+                                    <i class="fas fa-image me-2"></i>Thumbnail (image)
+                                </label>
+                                <input
+                                    type="file"
+                                    class="form-control"
+                                    name="thumbnail"
+                                    id="thumbnail"
+                                    accept="image/*"
+                                >
+                                <div class="form-text">Để trống nếu muốn giữ ảnh hiện tại.</div>
+
+                                <% if (movie.thumbnail) { %>
+                                    <div class="mt-2">
+                                    <small class="text-muted d-block mb-1">Current thumbnail:</small>
+                                    <img src="<%= movie.thumbnail %>" alt="Current thumbnail" class="img-fluid rounded" id="thumbCurrent" style="max-height: 180px;">
+                                    </div>
+                                <% } %>
+
+                                <!-- Preview ảnh mới -->
+                                <img id="thumbPreview" class="img-fluid rounded mt-2 d-none" alt="New thumbnail preview" style="max-height: 180px;">
+                            </div>
+
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/mdb/movies/<%= movie.name %>" class="btn btn-outline-secondary me-md-2">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Update Movie
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="fas fa-info-circle me-2 text-info"></i>Update Information
+                        </h6>
+                        <p class="mb-0">
+                            <i class="fas fa-clock me-2 text-muted"></i>
+                            Last updated: <%= new Date().toLocaleDateString() %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation and enhancement
+document.getElementById('editMovieForm').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+    const duration = document.getElementById('duration').value;
+    const language = document.getElementById('language').value;
+    const releaseDate = document.getElementById('releaseDate').value;
+
+    if (!name || !duration || !language || !releaseDate) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return;
+    }
+
+    if (duration < 1 || duration > 500) {
+        e.preventDefault();
+        alert('Duration must be between 1 and 500 minutes.');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating Movie...';
+    submitBtn.disabled = true;
+});
+
+// Auto-format movie name
+document.getElementById('name').addEventListener('blur', function() {
+    this.value = this.value.trim().replace(/\s+/g, ' ');
+});
+
+// YouTube URL validation
+document.getElementById('videoUrl').addEventListener('blur', function() {
+    const url = this.value;
+    if (url && !url.includes('youtube.com') && !url.includes('youtu.be')) {
+        alert('Please enter a valid YouTube URL');
+        this.focus();
+    }
+});
+
+(function(){
+    const input = document.getElementById('thumbnail');
+    const preview = document.getElementById('thumbPreview');
+    if (!input || !preview) return;
+    input.addEventListener('change', (e) => {
+        const [file] = e.target.files;
+        if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('d-none');
+        } else {
+        preview.src = '';
+        preview.classList.add('d-none');
+        }
+    });
+    })();
+</script>

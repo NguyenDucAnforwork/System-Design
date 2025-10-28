@@ -90,11 +90,21 @@
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2 mt-md-0">
-                                <select class="form-select" id="sortBy">
-                                    <option value="name">Sort by Name</option>
-                                    <option value="year">Sort by Year</option>
-                                    <option value="rating">Sort by Rating</option>
-                                </select>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <select class="form-select" id="sortBy">
+                                            <option value="name">Sort by Name</option>
+                                            <option value="rating-desc">Rating (High→Low)</option>
+                                            <option value="rating-asc">Rating (Low→High)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <select class="form-select" id="filterYear">
+                                            <option value="all">All Years</option>
+                                            <!-- Years will be populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -106,25 +116,48 @@
         <div class="row" id="moviesContainer">
             <% if(movies && movies.length > 0) { %>
                 <% for(let movie of movies) { %>
-                    <div class="col-lg-4 col-md-6 mb-4 movie-card" data-movie-name="<%= movie.name.toLowerCase() %>">
+                    <div class="col-lg-4 col-md-6 mb-4 movie-card" 
+                         data-movie-name="<%= movie.name.toLowerCase() %>"
+                         data-movie-year="<%= movie.year %>"
+                         data-movie-rating="<%= movie.avgRating %>">
                         <div class="card h-100">
-                            <div class="card-img-top bg-gradient" style="height: 200px; background: linear-gradient(45deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center;">
-                                <i class="fas fa-film fa-4x text-white opacity-50"></i>
-                            </div>
+                            <% if (movie.thumbnail) { %>
+                                <img
+                                    src="<%= movie.thumbnail %>"
+                                    alt="<%= movie.name %> thumbnail"
+                                    class="card-img-top"
+                                    style="height: 200px; object-fit: cover;"
+                                >
+                                <% } else { %>
+                                <div
+                                    class="card-img-top bg-gradient d-flex align-items-center justify-content-center"
+                                    style="height: 200px; background: linear-gradient(45deg, #667eea, #764ba2);"
+                                >
+                                    <i class="fas fa-film fa-4x text-white opacity-50"></i>
+                                </div>
+                            <% } %>
+
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title text-truncate" title="<%= movie.name %>">
                                     <%= movie.name %>
                                 </h5>
                                 <p class="card-text text-muted flex-grow-1">
                                     <i class="fas fa-calendar me-2"></i>
-                                    <span class="movie-year">Year: <%= movie.year || 'N/A' %></span>
+                                    <span class="movie-year">Year: <%= movie.year %></span>
                                 </p>
                                 <div class="card-text">
                                     <div class="row align-items-center">
                                         <div class="col">
                                             <div class="d-flex align-items-center">
                                                 <i class="fas fa-star text-warning me-1"></i>
-                                                <small class="text-muted">Rating soon</small>
+                                                <% if (movie.avgRating > 0) { %>
+                                                    <small class="text-muted">
+                                                        <%= movie.avgRating %>/5 
+                                                        (<%= movie.ratingCount %> review<%= movie.ratingCount !== 1 ? 's' : '' %>)
+                                                    </small>
+                                                <% } else { %>
+                                                    <small class="text-muted">No ratings yet</small>
+                                                <% } %>
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -180,15 +213,73 @@
 </div>
 
 <script>
+// Initialize year filter options
+document.addEventListener('DOMContentLoaded', function() {
+    populateYearFilter();
+});
+
+// Populate year filter with available years from movies
+function populateYearFilter() {
+    const movieCards = document.querySelectorAll('.movie-card');
+    const years = new Set();
+    
+    movieCards.forEach(card => {
+        const year = card.getAttribute('data-movie-year');
+        if (year && year !== 'N/A' && year !== 'null') {
+            years.add(parseInt(year));
+        }
+    });
+    
+    const sortedYears = Array.from(years).sort((a, b) => b - a); // Newest first
+    const yearSelect = document.getElementById('filterYear');
+    
+    // Clear existing options except "All Years"
+    while (yearSelect.children.length > 1) {
+        yearSelect.removeChild(yearSelect.lastChild);
+    }
+    
+    // Add year options
+    sortedYears.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+    });
+}
+
 // Search functionality
 document.getElementById('movieSearch').addEventListener('input', function() {
-    const searchTerm = this.value.toLowerCase();
+    applyFilters();
+});
+
+// Sort functionality
+document.getElementById('sortBy').addEventListener('change', function() {
+    applySort();
+});
+
+// Year filter functionality
+document.getElementById('filterYear').addEventListener('change', function() {
+    applyFilters();
+});
+
+// Apply both search and year filters
+function applyFilters() {
+    const searchTerm = document.getElementById('movieSearch').value.toLowerCase();
+    const selectedYear = document.getElementById('filterYear').value;
     const movieCards = document.querySelectorAll('.movie-card');
     let visibleCount = 0;
 
     movieCards.forEach(card => {
         const movieName = card.getAttribute('data-movie-name');
-        if (movieName.includes(searchTerm)) {
+        const movieYear = card.getAttribute('data-movie-year');
+        
+        // Check search term
+        const matchesSearch = movieName.includes(searchTerm);
+        
+        // Check year filter
+        const matchesYear = selectedYear === 'all' || movieYear === selectedYear;
+        
+        if (matchesSearch && matchesYear) {
             card.style.display = 'block';
             visibleCount++;
         } else {
@@ -198,16 +289,21 @@ document.getElementById('movieSearch').addEventListener('input', function() {
 
     // Show/hide no results message
     const noResults = document.getElementById('noResults');
-    if (visibleCount === 0 && searchTerm !== '') {
+    if (visibleCount === 0) {
         noResults.style.display = 'block';
+        // Update message based on active filters
+        const message = searchTerm || selectedYear !== 'all' 
+            ? 'No movies match your search criteria.' 
+            : 'No movies found.';
+        noResults.querySelector('p').textContent = message;
     } else {
         noResults.style.display = 'none';
     }
-});
+}
 
-// Sort functionality (basic implementation)
-document.getElementById('sortBy').addEventListener('change', function() {
-    const sortBy = this.value;
+// Apply sorting to visible movies
+function applySort() {
+    const sortBy = document.getElementById('sortBy').value;
     const container = document.getElementById('moviesContainer');
     const cards = Array.from(container.querySelectorAll('.movie-card'));
 
@@ -216,23 +312,45 @@ document.getElementById('sortBy').addEventListener('change', function() {
             const nameA = a.getAttribute('data-movie-name');
             const nameB = b.getAttribute('data-movie-name');
             return nameA.localeCompare(nameB);
+        } else if (sortBy === 'rating-desc') {
+            const ratingA = parseFloat(a.getAttribute('data-movie-rating')) || 0;
+            const ratingB = parseFloat(b.getAttribute('data-movie-rating')) || 0;
+            return ratingB - ratingA; // Highest rating first
+        } else if (sortBy === 'rating-asc') {
+            const ratingA = parseFloat(a.getAttribute('data-movie-rating')) || 0;
+            const ratingB = parseFloat(b.getAttribute('data-movie-rating')) || 0;
+            return ratingA - ratingB; // Lowest rating first
         }
-        // Add more sorting options as needed
         return 0;
     });
 
     // Reorder the cards
     cards.forEach(card => container.appendChild(card));
-});
+}
 
 // Add smooth animation for cards
 document.querySelectorAll('.movie-card .card').forEach(card => {
     card.addEventListener('mouseenter', function() {
         this.style.transform = 'translateY(-10px)';
+        this.style.transition = 'transform 0.3s ease';
     });
     
     card.addEventListener('mouseleave', function() {
         this.style.transform = 'translateY(0)';
     });
 });
+
+// Update filter counts (optional enhancement)
+function updateFilterCounts() {
+    const selectedYear = document.getElementById('filterYear').value;
+    const movieCards = document.querySelectorAll('.movie-card');
+    
+    if (selectedYear !== 'all') {
+        const yearCount = Array.from(movieCards).filter(card => 
+            card.getAttribute('data-movie-year') === selectedYear
+        ).length;
+        
+        console.log(`Found ${yearCount} movies for year ${selectedYear}`);
+    }
+}
 </script>

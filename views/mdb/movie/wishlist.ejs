@@ -1,0 +1,135 @@
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="glass-card p-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="mb-2">
+                            <i class="fas fa-heart text-danger me-3"></i>My Wishlist
+                        </h2>
+                        <p class="text-muted mb-0">Movies you want to watch later</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-primary fs-6">
+                            <%= wishlistItems.length %> Movies
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Items -->
+    <% if (wishlistItems.length === 0) { %>
+        <div class="row">
+            <div class="col">
+                <div class="glass-card text-center p-5">
+                    <i class="fas fa-heart-broken text-muted mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted">Your wishlist is empty</h4>
+                    <p class="text-muted mb-4">Start adding movies you want to watch!</p>
+                    <a href="/mdb/movies" class="btn btn-primary">
+                        <i class="fas fa-film me-2"></i>Browse Movies
+                    </a>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="row">
+            <% wishlistItems.forEach(item => { %>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="glass-card h-100 movie-card">
+                        <div class="card-body d-flex flex-column">
+                            <!-- Movie Info -->
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="movie-icon me-3">
+                                    <i class="fas fa-film text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">
+                                        <a href="/mdb/movie/<%= item.movie.name %>" class="text-decoration-none">
+                                            <%= item.movie.name %>
+                                        </a>
+                                    </h5>
+                                    <div class="movie-details text-muted small mb-2">
+                                        <span><i class="fas fa-calendar me-1"></i><%= item.movie.releaseDate ? new Date(item.movie.releaseDate).getFullYear() : 'N/A' %></span>
+                                        <% if (item.movie.language) { %>
+                                            <span class="ms-2"><i class="fas fa-language me-1"></i><%= item.movie.language %></span>
+                                        <% } %>
+                                    </div>
+                                    <% if (item.movie.genre) { %>
+                                        <span class="badge bg-secondary"><%= item.movie.genre %></span>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <% if (item.movie.description) { %>
+                                <p class="card-text text-muted mb-3 flex-grow-1">
+                                    <%= item.movie.description.length > 100 ? item.movie.description.substring(0, 100) + '...' : item.movie.description %>
+                                </p>
+                            <% } %>
+
+                            <!-- Added Date -->
+                            <div class="text-muted small mb-3">
+                                <i class="fas fa-plus me-1"></i>Added <%= new Date(item.addedAt).toLocaleDateString() %>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 mt-auto">
+                                <a href="/mdb/movie/<%= item.movie.name %>" class="btn btn-primary flex-grow-1">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                                <form action="/wishlist/remove/<%= item.movie._id %>" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger" 
+                                            onclick="return confirm('Remove from wishlist?')"
+                                            title="Remove from wishlist">
+                                        <i class="fas fa-heart-broken"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+
+        <!-- Back to Movies -->
+        <div class="row mt-4">
+            <div class="col text-center">
+                <a href="/mdb/movies" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Movies
+                </a>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<style>
+.movie-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.movie-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--primary-gradient));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.movie-details span:not(:first-child) {
+    border-left: 1px solid #dee2e6;
+    padding-left: 8px;
+    margin-left: 8px;
+}
+</style>

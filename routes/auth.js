@@ -1,7 +1,7 @@
 const express = require('express')
 const router = express.Router()
 
-const { handleLogin, handleSignup, handleLogout } = require('../controllers/auth')
+const { handleLogin, handleSignup, handleLogout, handleForgotPassword, handleVerifyResetCode } = require('../controllers/auth')
 
 
 // LOGIN
@@ -18,6 +18,10 @@ router.post('/signup', handleSignup)
 
 //LOGOUT
 router.get('/logout', handleLogout)
+
+// RESET PASSWORD
+router.post('/forgot-password', handleForgotPassword)
+router.post('/reset-password', handleVerifyResetCode)
 
 
 module.exports = router

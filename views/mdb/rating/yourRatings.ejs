@@ -1,0 +1,211 @@
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="/mdb">
+      <i class="fas fa-film me-2"></i>MDB Lite
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/mdb"><i class="fas fa-home me-1"></i>Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/mdb/movies"><i class="fas fa-video me-1"></i>Movies</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/mdb/ratings"><i class="fas fa-star me-1"></i>Ratings</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Content -->
+<div class="content-wrapper" style="margin-top: 100px;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h1 class="display-5 fw-bold text-white">
+        <i class="fas fa-star me-2"></i>Your Ratings
+      </h1>
+      <p class="text-white-50">See and manage all the movies you've rated</p>
+    </div>
+
+    <% if (ratings && ratings.length > 0) { %>
+      <div class="row">
+        <% for (let rating of ratings) { %>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-lg border-0">
+              <div class="card-body d-flex flex-column">
+                <!-- Movie Title -->
+                <h5 class="card-title text-primary mb-2">
+                  <% if (rating.movie && rating.movie.name) { %>
+                    <a href="/mdb/movies/<%= rating.movie.name %>" class="text-decoration-none">
+                      <i class="fas fa-film me-2"></i><%= rating.movie.name %>
+                    </a>
+                  <% } else { %>
+                    <span class="text-muted">
+                      <i class="fas fa-film me-2"></i>Movie Not Found
+                    </span>
+                  <% } %>
+                </h5>
+
+                <!-- Rating stars -->
+                <div class="mb-2">
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <i class="fas fa-star <%= rating.rating >= i ? 'text-warning' : 'text-muted' %>"></i>
+                  <% } %>
+                  <span class="ms-1 text-muted fw-bold"><%= rating.rating %>/5</span>
+                </div>
+
+                <!-- Review -->
+                <% if (rating.review) { %>
+                  <p class="text-muted flex-grow-1"><i>"<%= rating.review %>"</i></p>
+                <% } else { %>
+                  <p class="text-muted flex-grow-1 fst-italic">No review provided.</p>
+                <% } %>
+
+                <!-- Edit Form -->
+                <form class="edit-rating-form mt-auto" data-id="<%= rating._id %>">
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Edit Rating</label>
+                        <select class="form-select form-select-sm" name="rating" required>
+                        <% for (let i = 1; i <= 5; i++) { %>
+                            <option value="<%= i %>" <%= rating.rating === i ? 'selected' : '' %>>
+                            <%= i %> ★
+                            </option>
+                        <% } %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <textarea class="form-control" name="review" rows="3" placeholder="Update your review..."><%= rating.review %></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                        <i class="fas fa-edit me-1"></i>Edit
+                        </button>
+                        <form action="/mdb/ratings/delete" method="post" class="delete-form d-inline">
+                        <input type="hidden" name="id" value="<%= rating._id %>">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                        </form>
+                    </div>
+                </form>
+
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5">
+        <i class="fas fa-star fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">You haven't rated any movies yet!</h4>
+        <p class="text-muted">Start rating movies you’ve watched to see them here.</p>
+        <a href="/mdb/movies" class="btn btn-primary">
+          <i class="fas fa-video me-2"></i>Browse Movies
+        </a>
+      </div>
+    <% } %>
+
+    <!-- Back -->
+    <div class="text-center mt-5">
+      <a href="/mdb/" class="btn btn-outline-light">
+        <i class="fas fa-home me-2"></i>Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.edit-rating-form').forEach(form => {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = form.dataset.id;
+    const formData = new FormData(form);
+    const rating = formData.get('rating');
+    const review = formData.get('review');
+
+    // Nút loading
+    const btn = form.querySelector('button[type="submit"]');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/mdb/ratings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, rating, review })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        // Cập nhật sao + review trên card
+        const card = form.closest('.card-body');
+        const starContainer = card.querySelector('.mb-2');
+        const textMuted = card.querySelector('.text-muted.flex-grow-1');
+
+        // Update stars
+        if (starContainer) {
+          starContainer.innerHTML = '';
+          for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('i');
+            star.className = `fas fa-star ${i <= data.updatedRating.rating ? 'text-warning' : 'text-muted'}`;
+            starContainer.appendChild(star);
+          }
+          const span = document.createElement('span');
+          span.className = 'ms-1 text-muted fw-bold';
+          span.textContent = `${data.updatedRating.rating}/5`;
+          starContainer.appendChild(span);
+        }
+
+        // Update review
+        if (textMuted) {
+          textMuted.innerHTML = data.updatedRating.review
+            ? `<i>"${data.updatedRating.review}"</i>`
+            : '<i class="fst-italic text-muted">No review provided.</i>';
+        }
+
+        btn.innerHTML = '<i class="fas fa-check me-2"></i>Saved!';
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          btn.disabled = false;
+        }, 1500);
+      } else {
+        alert('Error: ' + data.message);
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Server error, please try again.');
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    }
+  });
+});
+</script>
+
+
+<style>
+body {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+}
+
+.card {
+  border-radius: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+</style>

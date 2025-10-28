@@ -56,7 +56,7 @@
                         </h5>
                     </div>
                     <div class="card-body p-4">
-                        <form action="/mdb/movies/addMovie" method="post" id="addMovieForm">
+                        <form action="/mdb/movies/addMovie" method="post" id="addMovieForm" enctype="multipart/form-data">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="name" class="form-label">
@@ -153,6 +153,23 @@
                                         </div>
                                     </div>
 
+                                    <!-- 🆕 Thumbnail upload -->
+                                    <div class="mb-3">
+                                        <label for="thumbnail" class="form-label">
+                                            <i class="fas fa-image me-2"></i>Thumbnail (image)
+                                        </label>
+                                        <input
+                                            type="file"
+                                            class="form-control"
+                                            name="thumbnail"   <!-- name phải khớp multer.single('thumbnail') -->
+                                            id="thumbnail"
+                                            accept="image/*"
+                                        >
+                                        <div class="form-text">PNG/JPG/GIF/WEBP ≤ 2MB. Sẽ dùng làm poster của phim.</div>
+                                        <!-- Preview -->
+                                        <img id="thumbPreview" class="img-fluid rounded mt-2 d-none" alt="Thumbnail preview">
+                                    </div>
+
                                     <div class="mb-3">
                                         <label for="description" class="form-label">
                                             <i class="fas fa-align-left me-2"></i>Description
@@ -162,6 +179,18 @@
                                                   id="description"
                                                   rows="3" 
                                                   placeholder="Brief description of the movie..."></textarea>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="videoUrl" class="form-label">
+                                            <i class="fab fa-youtube me-2"></i>Video URL (YouTube)
+                                        </label>
+                                        <input type="url" 
+                                               class="form-control" 
+                                               name="videoUrl" 
+                                               id="videoUrl"
+                                               placeholder="https://www.youtube.com/watch?v=...">
+                                        <div class="form-text">YouTube video URL for movie trailer or preview</div>
                                     </div>
                                 </div>
                             </div>
@@ -230,4 +259,20 @@ document.getElementById('name').addEventListener('blur', function() {
 
 // Set max date to today for release date
 document.getElementById('releaseDate').max = new Date().toISOString().split('T')[0];
+
+const thumbInput = document.getElementById('thumbnail');
+const thumbPreview = document.getElementById('thumbPreview');
+
+if (thumbInput) {
+thumbInput.addEventListener('change', (e) => {
+    const [file] = e.target.files;
+    if (file) {
+    thumbPreview.src = URL.createObjectURL(file);
+    thumbPreview.classList.remove('d-none');
+    } else {
+    thumbPreview.src = '';
+    thumbPreview.classList.add('d-none');
+    }
+});
+}
 </script>

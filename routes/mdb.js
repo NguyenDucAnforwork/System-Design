@@ -13,7 +13,10 @@ router.use('/movies', require('./movie'))
 router.use('/profile', require('./profile'))
 router.use('/ratings', require('./rating'))
 router.use('/users', require('./user'))
-router.use('/blog', require('./blog'))
+router.use('/blogs', require('./blog'))
+// router.get('/blogs', (req, res) => {
+//     res.render('mdb/blog/blogs', { user: req.user });
+// });
 router.use('/comment', require('./comment'))
 
 

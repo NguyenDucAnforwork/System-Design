@@ -1,70 +1,343 @@
-<h1>Title: <%= blog.title %> </h1>
-<strong>Content:</strong><br> <p><%= blog.content %> </p><br>
-<strong>Published by:</strong>  <%= blog.user.username %> <br>
-<strong>Published on:</strong>  <%= blog.createdAt %>
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/mdb">
+            <i class="fas fa-film me-2"></i>MDB Lite
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/mdb/movies">
+                        <i class="fas fa-video me-1"></i>Movies
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/mdb/blog">
+                        <i class="fas fa-blog me-1"></i>Blogs
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-<% if(blog.user.username === authUser.username) { %>
-    <h3>Edit this blog</h3>
-    <form action="/mdb/blog/edit" method="post">
-        <input type="hidden" name="id" value="<%= blog._id %>">
+<div class="content-wrapper" style="margin-top: 100px;">
+    <div class="container">
+        <div class="row">
+            <!-- Main Blog Content -->
+            <div class="col-lg-8">
+                <!-- Blog Article -->
+                <article class="card mb-4">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h1 class="h3 mb-2"><%= blog.title %></h1>
+                                <div class="blog-meta text-muted">
+                                    <i class="fas fa-user me-2"></i>By <strong><%= blog.user.username %></strong>
+                                    <i class="fas fa-calendar ms-3 me-2"></i><%= new Date(blog.createdAt).toLocaleDateString() %>
+                                    <i class="fas fa-comments ms-3 me-2"></i><%= comments.length %> comments
+                                </div>
+                            </div>
+                            <div class="blog-actions">
+                                <% if(blog.user.username === authUser.username) { %>
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editBlogForm">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </button>
+                                <% } %>
+                                <% if(blog.user.username === authUser.username || authUser.username === 'admin') { %>
+                                    <button class="btn btn-sm btn-outline-danger ms-2" onclick="deleteBlog()">
+                                        <i class="fas fa-trash me-1"></i>Delete
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="blog-content">
+                            <p class="lead"><%= blog.content %></p>
+                        </div>
 
-        <label for="title">Title:</label>
-        <input required type="text" name="title" placeholder="Title">
-        <br>
-        <label for="content">Content:</label><br>
-        <textarea required name="content" cols="40" rows="8" placeholder="Content"></textarea>
-        <br>
-        <input type="submit" value="Edit">
-    </form>
-<% } %>  
-<br>
+                        <!-- Edit Form (Collapsed by default) -->
+                        <% if(blog.user.username === authUser.username) { %>
+                        <div class="collapse mt-4" id="editBlogForm">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Blog Post</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form action="/mdb/blog/edit" method="post">
+                                        <input type="hidden" name="id" value="<%= blog._id %>">
+
+                                        <div class="mb-3">
+                                            <label for="title" class="form-label">Title</label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   name="title" 
+                                                   id="title"
+                                                   value="<%= blog.title %>"
+                                                   required>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="content" class="form-label">Content</label>
+                                            <textarea class="form-control" 
+                                                      name="content" 
+                                                      id="content"
+                                                      rows="6" 
+                                                      required><%= blog.content %></textarea>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-end">
+                                            <button type="button" class="btn btn-secondary me-2" data-bs-toggle="collapse" data-bs-target="#editBlogForm">
+                                                Cancel
+                                            </button>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save me-2"></i>Update Blog
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </article>
+
+                <!-- Add Comment Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comment-plus me-2"></i>Add a Comment
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/mdb/blogs/comment" method="post">
+                            <input type="hidden" name="id" value="<%= blog._id %>">
+                            
+                            <div class="mb-3">
+                                <label for="comment" class="form-label">Your Comment</label>
+                                <textarea class="form-control" 
+                                          name="comment" 
+                                          id="comment"
+                                          rows="4" 
+                                          placeholder="Share your thoughts..."
+                                          required></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-comment me-2"></i>Post Comment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comments me-2"></i>Comments (<%= comments.length %>)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <% if(comments && comments.length > 0) { %>
+                            <div class="comments-list">
+                                <% for(let comment of comments) { %>
+                                    <div class="comment-item mb-4 p-3 border rounded">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div class="comment-header">
+                                                <h6 class="mb-1">
+                                                    <i class="fas fa-user-circle me-2"></i><%= comment.user.username %>
+                                                </h6>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    <%= new Date(comment.createdAt).toLocaleDateString() %>
+                                                </small>
+                                            </div>
+                                            <div class="comment-actions">
+                                                <% if(comment.user.username === authUser.username) { %>
+                                                    <button class="btn btn-sm btn-outline-primary" 
+                                                            data-bs-toggle="collapse" 
+                                                            data-bs-target="#editComment<%= comment._id %>">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                <% } %>
+                                                <% if(comment.user.username === authUser.username || authUser.username === 'admin') { %>
+                                                    <button class="btn btn-sm btn-outline-danger ms-1" 
+                                                            onclick="deleteComment('<%= comment._id %>')">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                <% } %>
+                                            </div>
+                                        </div>
+
+                                        <div class="comment-content">
+                                            <p class="mb-2"><%= comment.comment %></p>
+                                        </div>
+
+                                        <!-- Edit Comment Form -->
+                                        <% if(comment.user.username === authUser.username) { %>
+                                        <div class="collapse mt-3" id="editComment<%= comment._id %>">
+                                            <div class="card border-info">
+                                                <div class="card-body">
+                                                    <form action="/mdb/comment/edit" method="post">
+                                                        <input type="hidden" name="id" value="<%= comment._id %>">
+                                                        
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Edit Comment</label>
+                                                            <textarea class="form-control" 
+                                                                      name="comment" 
+                                                                      rows="3" 
+                                                                      required><%= comment.comment %></textarea>
+                                                        </div>
+                                                        
+                                                        <div class="d-flex justify-content-end">
+                                                            <button type="button" class="btn btn-sm btn-secondary me-2" 
+                                                                    data-bs-toggle="collapse" 
+                                                                    data-bs-target="#editComment<%= comment._id %>">
+                                                                Cancel
+                                                            </button>
+                                                            <button type="submit" class="btn btn-sm btn-info">
+                                                                <i class="fas fa-save me-1"></i>Update
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">No comments yet</h6>
+                                <p class="text-muted">Be the first to comment on this blog post!</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Blog Stats -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Post Statistics</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-item d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-eye me-2 text-info"></i>Views</span>
+                            <span class="badge bg-info">Coming Soon</span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-comments me-2 text-success"></i>Comments</span>
+                            <span class="badge bg-success"><%= comments.length %></span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between">
+                            <span><i class="fas fa-heart me-2 text-danger"></i>Likes</span>
+                            <span class="badge bg-danger">Coming Soon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/mdb/blog" class="btn btn-outline-primary">
+                                <i class="fas fa-list me-2"></i>All Blogs
+                            </a>
+                            <a href="/mdb/" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i>Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden delete forms -->
 <% if(blog.user.username === authUser.username || authUser.username === 'admin') { %>
-    <form action="/mdb/blog/delete" method="post">
-        <input type="hidden" name="id" value="<%= blog._id %>">
-        <input type="submit" value="Delete this blog">
+<form id="deleteBlogForm" action="/mdb/blog/delete" method="post" style="display: none;">
+    <input type="hidden" name="id" value="<%= blog._id %>">
+</form>
+<% } %>
+
+<% for(let comment of comments) { %>
+    <% if(comment.user.username === authUser.username || authUser.username === 'admin') { %>
+    <form id="deleteCommentForm<%= comment._id %>" action="/mdb/comment/delete" method="post" style="display: none;">
+        <input type="hidden" name="id" value="<%= comment._id %>">
     </form>
-<% } %> 
+    <% } %>
+<% } %>
 
-<div>
-    <h2>Add a comment</h2>
-    <form action="/mdb/movies/comment" method="post">
-        <input type="hidden" name="id" value="<%= blog._id %>">
-        <textarea name="comment" cols="30" rows="5"></textarea><br>
-        <input type="submit" value="Comment">
-    </form>
-</div>
+<style>
+.comment-item {
+    background: rgba(255, 255, 255, 0.05);
+    transition: background 0.3s ease;
+}
 
-<h2>Comments: </h2>
-<div>
-    <ul>
-        <% for(let comment of comments) { %>
-            <li>
-                <p><%= comment.comment %> </p>
-                <strong>by:</strong> <%= comment.user.username %> <br>
-                <strong>on:</strong> <%= comment.createdAt %> <br>
+.comment-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
 
-                <% if(comment.user.username === authUser.username) { %>
-                    <h3>Edit this comment</h3>
-                    <form action="/mdb/comment/edit" method="post">
-                        <input type="hidden" name="id" value="<%= comment._id %>">
-                        <label for="comment">Comment:</label>
-                        <input required type="text" name="comment">
-                        <br>
-                        <input type="submit" value="Edit">
-                    </form>
-                <% } %>  
-                <% if(comment.user.username === authUser.username || authUser.username === 'admin') { %>
-                    <form action="/mdb/comment/delete" method="post">
-                        <input type="hidden" name="id" value="<%= comment._id %>">
-                        <input type="submit" value="Delete this comment">
-                    </form>
-                <% } %> 
+.blog-content {
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
 
-                <br>
-            </li>
-        <% } %> 
-    </ul>
-</div>
+.blog-meta {
+    font-size: 0.9rem;
+}
 
-<br>
-<a href="/mdb/">Home</a>
+.comment-actions .btn {
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.comment-item:hover .comment-actions .btn {
+    opacity: 1;
+}
+</style>
+
+<script>
+function deleteBlog() {
+    if (confirm('Are you sure you want to delete this blog post? This action cannot be undone.')) {
+        document.getElementById('deleteBlogForm').submit();
+    }
+}
+
+function deleteComment(commentId) {
+    if (confirm('Are you sure you want to delete this comment?')) {
+        document.getElementById('deleteCommentForm' + commentId).submit();
+    }
+}
+
+// Auto-resize textareas
+document.querySelectorAll('textarea').forEach(textarea => {
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+});
+</script>

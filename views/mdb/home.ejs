@@ -22,7 +22,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/mdb/blog">
+                    <a class="nav-link" href="/mdb/blogs">
                         <i class="fas fa-blog me-1"></i>Blogs
                     </a>
                 </li>
@@ -41,6 +41,9 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="/mdb/profile/<%= user.username %>">
                             <i class="fas fa-user me-2"></i>Profile
+                        </a></li>
+                        <li><a class="dropdown-item" href="/wishlist">
+                            <i class="fas fa-heart me-2"></i>My Wishlist
                         </a></li>
                         <li><a class="dropdown-item" href="/mdb/comment">
                             <i class="fas fa-comments me-2"></i>My Comments
@@ -134,7 +137,19 @@
                                 </a>
                             </div>
                             <div class="col-md-6">
-                                <a href="/mdb/blog" class="btn btn-outline-info w-100 py-3">
+                                <a href="/recommendations" class="btn btn-outline-secondary w-100 py-3">
+                                    <i class="fas fa-magic fa-lg mb-2 d-block"></i>
+                                    Recommendations
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/wishlist" class="btn btn-outline-danger w-100 py-3">
+                                    <i class="fas fa-heart fa-lg mb-2 d-block"></i>
+                                    My Wishlist
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/mdb/blogs" class="btn btn-outline-info w-100 py-3">
                                     <i class="fas fa-blog fa-lg mb-2 d-block"></i>
                                     Your Blogs
                                 </a>

@@ -1,0 +1,183 @@
+# MDB-lite Sample Data
+
+## Sample Movies
+
+### 1. The Shawshank Redemption
+- Name: The Shawshank Redemption
+- Language: English
+- Release Date: 1994-09-23
+- Genre: Drama
+- Director: Frank Darabont
+- Description: Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.
+- Video URL: https://www.youtube.com/watch?v=6hB3S9bIaco
+
+### 2. The Godfather
+- Name: The Godfather
+- Language: English
+- Release Date: 1972-03-24
+- Genre: Crime
+- Director: Francis Ford Coppola
+- Description: The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son.
+- Video URL: https://www.youtube.com/watch?v=sY1S34973zA
+
+### 3. The Dark Knight
+- Name: The Dark Knight
+- Language: English
+- Release Date: 2008-07-18
+- Genre: Action
+- Director: Christopher Nolan
+- Description: When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests.
+- Video URL: https://www.youtube.com/watch?v=EXeTwQWrcwY
+
+### 4. Pulp Fiction
+- Name: Pulp Fiction
+- Language: English
+- Release Date: 1994-10-14
+- Genre: Crime
+- Director: Quentin Tarantino
+- Description: The lives of two mob hitmen, a boxer, a gangster and his wife intertwine in four tales of violence and redemption.
+- Video URL: https://www.youtube.com/watch?v=s7EdQ4FqbhY
+
+### 5. Spirited Away
+- Name: Spirited Away
+- Language: Japanese
+- Release Date: 2001-07-20
+- Genre: Animation
+- Director: Hayao Miyazaki
+- Description: During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.
+- Video URL: https://www.youtube.com/watch?v=ByXuk9QqQkk
+
+### 6. Parasite
+- Name: Parasite
+- Language: Korean
+- Release Date: 2019-05-30
+- Genre: Thriller
+- Director: Bong Joon-ho
+- Description: Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.
+- Video URL: https://www.youtube.com/watch?v=5xH0HfJHsaY
+
+### 7. Avengers: Endgame
+- Name: Avengers: Endgame
+- Language: English
+- Release Date: 2019-04-26
+- Genre: Action
+- Director: Anthony Russo
+- Description: After the devastating events of Avengers: Infinity War, the universe is in ruins due to the efforts of the Mad Titan, Thanos.
+- Video URL: https://www.youtube.com/watch?v=TcMBFSGVi1c
+
+### 8. Forrest Gump
+- Name: Forrest Gump
+- Language: English
+- Release Date: 1994-07-06
+- Genre: Drama
+- Director: Robert Zemeckis
+- Description: The presidencies of Kennedy and Johnson through the eyes of an Alabama man with an IQ of 75, whose only desire is to be reunited with his childhood sweetheart.
+- Video URL: https://www.youtube.com/watch?v=bLvqoHBptjg
+
+### 9. Interstellar
+- Name: Interstellar
+- Language: English
+- Release Date: 2014-11-07
+- Genre: Sci-Fi
+- Director: Christopher Nolan
+- Description: A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.
+- Video URL: https://www.youtube.com/watch?v=zSWdZVtXT7E
+
+### 10. The Matrix
+- Name: The Matrix
+- Language: English
+- Release Date: 1999-03-31
+- Genre: Sci-Fi
+- Director: Lana Wachowski
+- Description: A computer programmer is led to fight an underground war against powerful computers who have constructed his entire reality with a system called the Matrix.
+- Video URL: https://www.youtube.com/watch?v=vKQi3bBA1y8
+
+## Sample User Ratings
+
+### User: admin
+- The Shawshank Redemption: 5 stars - "Absolutely masterpiece! One of the greatest films ever made."
+- The Dark Knight: 5 stars - "Heath Ledger's performance as Joker is unforgettable."
+- Interstellar: 4 stars - "Visually stunning and emotionally powerful."
+- The Matrix: 4 stars - "Revolutionary film that changed sci-fi forever."
+
+### User: john_doe
+- The Godfather: 5 stars - "Perfect crime drama with incredible performances."
+- Pulp Fiction: 4 stars - "Tarantino at his finest with amazing dialogue."
+- Parasite: 5 stars - "Brilliant social commentary and storytelling."
+- Forrest Gump: 4 stars - "Heartwarming and inspiring story."
+
+### User: movie_lover
+- Spirited Away: 5 stars - "Beautiful animation and magical story."
+- Avengers: Endgame: 4 stars - "Epic conclusion to the MCU saga."
+- The Dark Knight: 5 stars - "Best superhero movie ever made."
+- Interstellar: 4 stars - "Mind-bending space adventure."
+
+## Sample Blog Posts
+
+### Blog 1: "Why The Shawshank Redemption Remains Timeless"
+- Author: admin
+- Movie: The Shawshank Redemption
+- Content: "The Shawshank Redemption continues to resonate with audiences decades after its release. The film's themes of hope, friendship, and redemption are universal and timeless. Morgan Freeman's narration adds depth to an already compelling story, while the relationship between Andy and Red forms the emotional core of the film. Despite being a box office disappointment initially, it has become one of the most beloved films of all time."
+
+### Blog 2: "Christopher Nolan's Masterpiece: The Dark Knight Analysis"
+- Author: john_doe
+- Movie: The Dark Knight
+- Content: "The Dark Knight elevated the superhero genre to new heights. Christopher Nolan's direction, combined with Heath Ledger's iconic portrayal of the Joker, created a dark and complex narrative that explores themes of chaos versus order. The film's practical effects and cinematography set new standards for action sequences, making it not just a great superhero movie, but a great film period."
+
+### Blog 3: "Studio Ghibli Magic: Spirited Away Review"
+- Author: movie_lover
+- Movie: Spirited Away
+- Content: "Spirited Away showcases Hayao Miyazaki's incredible imagination and storytelling ability. The film takes viewers on a magical journey through a world filled with spirits, gods, and wonder. The animation is breathtaking, with every frame meticulously crafted. Beyond its visual beauty, the film carries important messages about environmentalism, growing up, and finding courage in the face of adversity."
+
+## Sample Comments
+
+### Comments on "Why The Shawshank Redemption Remains Timeless"
+- john_doe: "Absolutely agree! The cinematography in this film is also underrated. The way they shot the prison scenes really made you feel claustrophobic."
+- movie_lover: "Great analysis! I think the film's message about hope being the most dangerous thing resonates even more today."
+
+### Comments on "Christopher Nolan's Masterpiece: The Dark Knight Analysis"
+- admin: "Heath Ledger truly disappeared into the role. His Joker is terrifying because it feels so real and unpredictable."
+- movie_lover: "The bank heist opening scene is one of the best movie openings ever. Sets the tone perfectly for the entire film."
+
+### Comments on "Studio Ghibli Magic: Spirited Away Review"
+- admin: "Studio Ghibli films have this unique ability to appeal to both children and adults. The environmental themes are particularly relevant."
+- john_doe: "The attention to detail in the animation is incredible. Every spirit and creature feels alive and has its own personality."
+
+## Instructions for Adding Sample Data
+
+1. **Create an admin account** with username: "admin" and password: "admin123"
+2. **Create additional user accounts** for "john_doe" and "movie_lover"
+3. **Add movies** using the admin account through /mdb/addMovie
+4. **Add ratings** by logging in as different users and rating movies
+5. **Create blog posts** through /mdb/blog for each movie
+6. **Add comments** to blog posts using different user accounts
+
+## MongoDB Commands (Optional)
+
+If you want to add data directly to MongoDB:
+
+```javascript
+// Add sample users
+db.users.insertMany([
+  {
+    name: "Admin User",
+    username: "admin",
+    email: "admin@mdb.com",
+    password: "$2a$10$..." // bcrypt hash of "admin123"
+  },
+  {
+    name: "John Doe",
+    username: "john_doe", 
+    email: "john@example.com",
+    password: "$2a$10$..." // bcrypt hash of "password123"
+  },
+  {
+    name: "Movie Lover",
+    username: "movie_lover",
+    email: "movielover@example.com", 
+    password: "$2a$10$..." // bcrypt hash of "password123"
+  }
+])
+```
+
+Note: Make sure to hash passwords using bcrypt before inserting into database.

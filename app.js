@@ -23,6 +23,7 @@ mongoose.connect(db, { useNewUrlParser: true, useUnifiedTopology: true })
 
 
 app.set('view engine', 'ejs');
+app.use(express.json()); // <-- Bắt buộc để đọc body từ fetch()
 
 app.use(expressEjsLayout)
 app.use(express.static('public')) // Serve static files
@@ -46,7 +47,11 @@ app.use((req, res, next) => {
 
 app.use('/', require('./routes/index'))
 app.use('/auth', require('./routes/auth'))
+app.use('/uploads', express.static('public/uploads'));
+
 app.use('/mdb', require('./routes/mdb'))
+app.use('/wishlist', require('./routes/wishlist'))
+app.use('/recommendations', require('./routes/recommendation'))
 
 app.use((req, res) => {
     res.status(400).render('404')

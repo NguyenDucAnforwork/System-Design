@@ -45,8 +45,8 @@ const deleteBlog = (req, res) => {
 }
 
 const getYourBlogs = (req, res) => {
-    Blog.find({ user: req.user }).then(blogs => {
-        res.render('mdb/blog/blogs', { blogs })
+    Blog.find({ user: req.user }).populate('movie').then(blogs => {
+        res.render('mdb/blog/blogs', { blogs, user: req.user })
     })
 }
 
