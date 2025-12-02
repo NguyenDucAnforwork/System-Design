@@ -22,7 +22,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/mdb/blog">
+                    <a class="nav-link" href="/mdb/blogs">
                         <i class="fas fa-blog me-1"></i>Blogs
                     </a>
                 </li>
@@ -44,6 +44,9 @@
                         </a></li>
                         <li><a class="dropdown-item" href="/wishlist">
                             <i class="fas fa-heart me-2"></i>My Wishlist
+                        </a></li>
+                        <li><a class="dropdown-item" href="/mdb/my-purchases">
+                            <i class="fas fa-shopping-bag me-2"></i>My Purchases
                         </a></li>
                         <li><a class="dropdown-item" href="/mdb/comment">
                             <i class="fas fa-comments me-2"></i>My Comments
@@ -95,6 +98,17 @@
                                     </form>
                                 <% } %>
 
+                                <!-- Purchase/Watch Button -->
+                                <% if (typeof isPurchased !== 'undefined' && isPurchased) { %>
+                                    <button class="btn btn-success" title="Watch Movie" data-bs-toggle="modal" data-bs-target="#watchMovieModal">
+                                        <i class="fas fa-play me-1"></i>Watch Now
+                                    </button>
+                                <% } else { %>
+                                    <a href="/mdb/purchase/<%= movie._id %>" class="btn btn-primary" title="Buy Movie">
+                                        <i class="fas fa-shopping-cart me-1"></i>Buy Now
+                                    </a>
+                                <% } %>
+
                                 <!-- Admin Controls -->
                                 <% if(user.username === 'admin') { %>
                                     <div class="btn-group" role="group">
@@ -116,18 +130,13 @@
         </div>
 
         <div class="row">
-            <!-- Movie Details -->
+            <!-- Main Content Column -->
             <div class="col-lg-8">
-                <!-- Movie Video Player (if available) -->
+                <!-- Movie Video Player -->
                 <% if(movie.videoUrl) { %>
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-play me-2"></i>Watch Movie
-                        </h5>
-                    </div>
+                <div class="card glass-card border-0 shadow-lg mb-4">
                     <div class="card-body p-0">
-                        <div class="ratio ratio-16x9">
+                        <div class="ratio ratio-16x9 rounded overflow-hidden">
                             <iframe 
                                 src="<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.replace('youtube.com/watch?v=', 'youtube.com/embed/') : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.replace('youtu.be/', 'youtube.com/embed/') : movie.videoUrl %>" 
                                 title="<%= movie.name %> - Video Player"
@@ -137,90 +146,52 @@
                             </iframe>
                         </div>
                     </div>
-                    <div class="card-footer text-center">
-                        <small class="text-muted">
-                            <i class="fas fa-external-link-alt me-1"></i>
-                            <a href="<%= movie.videoUrl %>" target="_blank" class="text-decoration-none">
-                                Watch on YouTube
-                            </a>
-                        </small>
-                    </div>
                 </div>
                 <% } %>
 
-                <!-- Movie Information Card -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-info-circle me-2"></i>Movie Information
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <% if (movie.thumbnail) { %>
-                                    <!-- Thumbnail uploaded from local -->
-                                    <div class="movie-poster mb-3">
-                                    <img 
-                                        src="<%= movie.thumbnail %>"
-                                        alt="<%= movie.name %> thumbnail"
-                                        class="img-fluid rounded shadow-sm"
-                                        style="width: 100%; height: 300px; object-fit: cover;"
-                                    >
+                <!-- Movie Information Dropdown -->
+                <div class="accordion mb-4" id="movieInfoAccordion">
+                    <div class="accordion-item glass-card border-0">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInfo">
+                                <i class="fas fa-info-circle me-2"></i>Movie Information
+                            </button>
+                        </h2>
+                        <div id="collapseInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <% if (movie.thumbnail) { %>
+                                            <img src="<%= movie.thumbnail %>" alt="<%= movie.name %>" class="img-fluid rounded shadow">
+                                        <% } else if (movie.videoUrl) { %>
+                                            <img src="https://img.youtube.com/vi/<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.split('v=')[1]?.split('&')[0] : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.split('youtu.be/')[1]?.split('?')[0] : '' %>/maxresdefault.jpg" 
+                                                 alt="<%= movie.name %>" class="img-fluid rounded shadow"
+                                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect fill=\'%23667eea\' width=\'100\' height=\'100\'/%3E%3C/svg%3E'">
+                                        <% } else { %>
+                                            <div class="bg-gradient rounded d-flex align-items-center justify-content-center" style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                <i class="fas fa-film fa-3x text-white opacity-50"></i>
+                                            </div>
+                                        <% } %>
                                     </div>
-                                <% } else if (movie.videoUrl) { %>
-                                    <!-- Thumbnail from YouTube if available -->
-                                    <div class="movie-poster bg-gradient d-flex align-items-center justify-content-center mb-3 position-relative" 
-                                        style="height: 300px; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 10px; overflow: hidden;">
-                                    <img 
-                                        src="https://img.youtube.com/vi/<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.split('v=')[1]?.split('&')[0] : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.split('youtu.be/')[1]?.split('?')[0] : '' %>/maxresdefault.jpg" 
-                                        alt="<%= movie.name %> thumbnail"
-                                        class="img-fluid rounded"
-                                        style="width: 100%; height: 100%; object-fit: cover;"
-                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="d-none align-items-center justify-content-center w-100 h-100">
-                                        <i class="fas fa-film fa-6x text-white opacity-50"></i>
-                                    </div>
-                                    <div class="position-absolute top-50 start-50 translate-middle">
-                                        <i class="fas fa-play-circle fa-3x text-white opacity-75"></i>
-                                    </div>
-                                    </div>
-                                <% } else { %>
-                                    <!-- Default poster if no image or video -->
-                                    <div class="movie-poster bg-gradient d-flex align-items-center justify-content-center mb-3" 
-                                        style="height: 300px; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 10px;">
-                                    <i class="fas fa-film fa-6x text-white opacity-50"></i>
-                                    </div>
-                                <% } %>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="movie-details">
-                                    <div class="detail-item mb-3">
-                                        <h6 class="text-muted mb-1">
-                                            <i class="fas fa-clock me-2"></i>Duration
-                                        </h6>
-                                        <p class="mb-0 fs-5"><%= movie.duration %></p>
-                                    </div>
-                                    
-                                    <div class="detail-item mb-3">
-                                        <h6 class="text-muted mb-1">
-                                            <i class="fas fa-language me-2"></i>Language
-                                        </h6>
-                                        <p class="mb-0 fs-5"><%= movie.language %></p>
-                                    </div>
-                                    
-                                    <div class="detail-item mb-3">
-                                        <h6 class="text-muted mb-1">
-                                            <i class="fas fa-calendar me-2"></i>Release Date
-                                        </h6>
-                                        <p class="mb-0 fs-5"><%= movie.releaseDate %></p>
-                                    </div>
-
-                                    <div class="mt-4">
-                                        <a href="/mdb/movies/<%= movie.name %>/ratings" class="btn btn-primary">
-                                            <i class="fas fa-star me-2"></i>View Ratings
-                                        </a>
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <h6 class="text-white-50 mb-2"><i class="fas fa-align-left me-2"></i>Description</h6>
+                                            <p class="text-white"><%= movie.description || 'No description available.' %></p>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-6 mb-3">
+                                                <h6 class="text-white-50 mb-1"><i class="fas fa-clock me-2"></i>Duration</h6>
+                                                <p class="text-white mb-0"><%= movie.duration %></p>
+                                            </div>
+                                            <div class="col-6 mb-3">
+                                                <h6 class="text-white-50 mb-1"><i class="fas fa-language me-2"></i>Language</h6>
+                                                <p class="text-white mb-0"><%= movie.language %></p>
+                                            </div>
+                                            <div class="col-6">
+                                                <h6 class="text-white-50 mb-1"><i class="fas fa-calendar me-2"></i>Release</h6>
+                                                <p class="text-white mb-0"><%= movie.releaseDate %></p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -228,137 +199,322 @@
                     </div>
                 </div>
 
-                <!-- Add Blog Section -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-pen me-2"></i>Write a Blog About This Movie
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <form action="/mdb/movies/<%= movie.name %>/blog/add" method="post">
-                            <input type="hidden" name="name" value="<%= movie.name %>">
-
-                            <div class="mb-3">
-                                <label for="title" class="form-label">
-                                    <i class="fas fa-heading me-2"></i>Blog Title
-                                </label>
-                                <input type="text" 
-                                       class="form-control" 
-                                       name="title" 
-                                       id="title"
-                                       placeholder="Enter an engaging title for your blog..." 
-                                       required>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="content" class="form-label">
-                                    <i class="fas fa-edit me-2"></i>Content
-                                </label>
-                                <textarea class="form-control" 
-                                          name="content" 
-                                          id="content"
-                                          rows="6" 
-                                          placeholder="Share your thoughts about this movie..."
-                                          required></textarea>
-                            </div>
-                            
-                            <button type="submit" class="btn btn-success">
-                                <i class="fas fa-plus me-2"></i>Publish Blog
-                            </button>
-                        </form>
-                    </div>
+                <!-- Quick Actions -->
+                <div class="d-flex gap-2 mb-4">
+                    <a href="/mdb/movies" class="btn btn-outline-light flex-fill">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Movies
+                    </a>
+                    <a href="/mdb/" class="btn btn-outline-light flex-fill">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
                 </div>
 
-                <!-- Related Blogs Section -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-blog me-2"></i>Related Blogs
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <% if(blogs && blogs.length > 0) { %>
-                            <div class="row">
-                                <% for(let blog of blogs) { %>
-                                    <div class="col-md-6 mb-3">
-                                        <div class="card h-100 border-0 shadow-sm">
-                                            <div class="card-body">
-                                                <h6 class="card-title text-truncate" title="<%= blog.title %>">
-                                                    <%= blog.title %>
-                                                </h6>
-                                                <p class="card-text text-muted small">
-                                                    <i class="fas fa-user me-1"></i>By <%= blog.author || 'Anonymous' %>
-                                                </p>
-                                                <form action="/mdb/movies/<%= movie.name %>/blog" method="post" class="d-inline">
-                                                    <input type="hidden" name="id" value="<%= blog._id %>">
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        <i class="fas fa-eye me-1"></i>Read More
-                                                    </button>
-                                                </form>
+            </div>
+
+            <!-- Sidebar: Comments & Ratings -->
+            <div class="col-lg-4">
+                <div class="card glass-card border-0 shadow-lg mb-3">
+                    <!-- Tabs Navigation -->
+                    <ul class="nav nav-tabs card-header-tabs bg-dark bg-opacity-50 border-0 p-2 rounded-top" role="tablist">
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link active w-100 border-0 rounded" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <i class="fas fa-comments me-1"></i>Comments
+                            </button>
+                        </li>
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link w-100 border-0 rounded text-white-50" id="ratings-tab" data-bs-toggle="tab" data-bs-target="#ratings" type="button" role="tab">
+                                <i class="fas fa-star me-1"></i>Ratings
+                            </button>
+                        </li>
+                    </ul>
+
+                    <style>
+                        .nav-tabs .nav-link:not(.active) {
+                            background: transparent;
+                            transition: all 0.3s ease;
+                        }
+                        .nav-tabs .nav-link:not(.active):hover {
+                            background: rgba(255, 255, 255, 0.1);
+                            color: white !important;
+                        }
+                        .nav-tabs .nav-link.active {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+                            color: white !important;
+                        }
+                        /* Custom scrollbar for comments/ratings */
+                        .tab-pane > div:first-child::-webkit-scrollbar {
+                            width: 8px;
+                        }
+                        .tab-pane > div:first-child::-webkit-scrollbar-track {
+                            background: rgba(0, 0, 0, 0.2);
+                            border-radius: 10px;
+                        }
+                        .tab-pane > div:first-child::-webkit-scrollbar-thumb {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border-radius: 10px;
+                        }
+                        .tab-pane > div:first-child::-webkit-scrollbar-thumb:hover {
+                            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+                        }
+                    </style>
+
+                    <!-- Tabs Content -->
+                    <div class="tab-content">
+                        <!-- Comments Tab -->
+                        <div class="tab-pane fade show active" id="comments" role="tabpanel">
+                            <!-- Comments List -->
+                            <div class="p-3 bg-dark bg-opacity-25" style="max-height: 450px; overflow-y: auto;">
+                                <% if(blogs && blogs.length > 0) { %>
+                                    <% for(let blog of blogs) { %>
+                                        <div class="mb-3 pb-3 border-bottom border-secondary bg-white bg-opacity-10 rounded p-2">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <h6 class="fw-bold mb-1" style="color: #667eea;"><%= blog.title %></h6>
+                                                <% if ((user && blog.user && blog.user.toString() === user._id.toString()) || user.username === 'admin') { %>
+                                                    <div class="dropdown">
+                                                        <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown">
+                                                            <i class="fas fa-ellipsis-v"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                            <li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editBlogModal<%= blog._id %>">Edit</button></li>
+                                                            <li>
+                                                                <form action="/mdb/blogs/delete" method="post" onsubmit="return confirm('Delete?');">
+                                                                    <input type="hidden" name="id" value="<%= blog._id %>">
+                                                                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                            <p class="small text-white-50 mb-1"><%= blog.content %></p>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                <%= blog.author || 'Anonymous' %> • <%= new Date(blog.createdAt).toLocaleDateString() %>
+                                            </small>
+                                        </div>
+
+                                        <!-- Edit Modal -->
+                                        <div class="modal fade text-dark" id="editBlogModal<%= blog._id %>" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form action="/mdb/blogs/edit" method="post">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Edit Comment</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <input type="hidden" name="id" value="<%= blog._id %>">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Subject</label>
+                                                                <input type="text" class="form-control" name="title" value="<%= blog.title %>" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Comment</label>
+                                                                <textarea class="form-control" name="content" rows="3" required><%= blog.content %></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="submit" class="btn btn-primary">Save</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
                                             </div>
                                         </div>
+                                    <% } %>
+                                <% } else { %>
+                                    <div class="text-center text-muted py-5">
+                                        <i class="far fa-comments fa-2x mb-2"></i>
+                                        <p class="small">No comments yet.</p>
                                     </div>
                                 <% } %>
                             </div>
-                        <% } else { %>
-                            <div class="text-center py-4">
-                                <i class="fas fa-blog fa-3x text-muted mb-3"></i>
-                                <h6 class="text-muted">No blogs yet</h6>
-                                <p class="text-muted">Be the first to write a blog about this movie!</p>
+                            
+                            <!-- Add Comment Form -->
+                            <div class="p-3 border-top border-secondary" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);">
+                                <form action="/mdb/movies/<%= movie.name %>/blog/add" method="post">
+                                    <input type="hidden" name="name" value="<%= movie.name %>">
+                                    <input type="text" class="form-control form-control-sm mb-2 text-white" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(102, 126, 234, 0.5);" name="title" placeholder="Subject" required>
+                                    <textarea class="form-control form-control-sm mb-2 text-white" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(102, 126, 234, 0.5);" name="content" rows="2" placeholder="Your comment..." required></textarea>
+                                    <button type="submit" class="btn btn-sm w-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">Post Comment</button>
+                                </form>
                             </div>
-                        <% } %>
+                        </div>
+
+                        <!-- Ratings Tab -->
+                        <div class="tab-pane fade" id="ratings" role="tabpanel">
+                            <% 
+                                let userRating = null;
+                                if (ratings && ratings.length > 0) {
+                                    userRating = ratings.find(r => r.user && r.user._id.toString() === user._id.toString());
+                                }
+                            %>
+                            
+                            <!-- Ratings List -->
+                            <div class="p-3 bg-dark bg-opacity-25" style="max-height: 450px; overflow-y: auto;">
+                                <% if (ratings.length > 0) { %>
+                                    <% ratings.forEach(rating => { %>
+                                        <div class="mb-3 pb-3 border-bottom border-secondary bg-white bg-opacity-10 rounded p-2">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-circle text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 0.85rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                        <%= rating.user.name.charAt(0).toUpperCase() %>
+                                                    </div>
+                                                        <%= rating.user.name.charAt(0).toUpperCase() %>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0 small fw-bold text-white"><%= rating.user.name %></h6>
+                                                        <span class="text-warning small"><%= rating.rating %>/10 <i class="fas fa-star"></i></span>
+                                                    </div>
+                                                </div>
+                                                <% if ((user && rating.user._id.toString() === user._id.toString()) || user.username === 'admin') { %>
+                                                    <form action="/mdb/ratings/delete/<%= rating._id %>" method="POST" onsubmit="return confirm('Delete?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                <% } %>
+                                            </div>
+                                            <p class="small text-white-50 mb-0"><%= rating.review %></p>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    <div class="text-center text-muted py-5">
+                                        <i class="far fa-star fa-2x mb-2"></i>
+                                        <p class="small">No ratings yet.</p>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <!-- Add/Edit Rating Form -->
+                            <div class="p-3 border-top border-secondary" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);">
+                                <% if (!userRating) { %>
+                                    <form action="/mdb/ratings/movies/<%= movie.name %>/ratings" method="POST">
+                                        <div class="input-group input-group-sm mb-2">
+                                            <span class="input-group-text text-white" style="background: rgba(102, 126, 234, 0.3); border: 1px solid rgba(102, 126, 234, 0.5);">Rating</span>
+                                            <select name="rating" class="form-select text-white" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(102, 126, 234, 0.5);" required>
+                                                <% for(let i=10; i>=1; i--) { %>
+                                                    <option value="<%= i %>"><%= i %></option>
+                                                <% } %>
+                                            </select>
+                                        </div>
+                                        <textarea class="form-control form-control-sm mb-2 text-white" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(102, 126, 234, 0.5);" name="review" rows="2" placeholder="Your review..." required></textarea>
+                                        <button type="submit" class="btn btn-sm w-100" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">Submit Rating</button>
+                                    </form>
+                                <% } else { %>
+                                    <div class="text-center">
+                                        <p class="small text-white-50 mb-2">You rated <strong><%= userRating.rating %>/10</strong></p>
+                                        <button class="btn btn-sm btn-outline-light w-100" data-bs-toggle="modal" data-bs-target="#editRatingModal">Edit Rating</button>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Sidebar -->
-            <div class="col-lg-4">
-                <!-- Quick Actions -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-bolt me-2"></i>Quick Actions
-                        </h5>
-                    </div>
+                <!-- Movie Stats Card -->
+                <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%); backdrop-filter: blur(10px);">
                     <div class="card-body">
-                        <div class="d-grid gap-2">
-                            <a href="/mdb/movies/<%= movie.name %>/ratings" class="btn btn-outline-warning">
-                                <i class="fas fa-star me-2"></i>Rate This Movie
-                            </a>
-                            <a href="/mdb/movies" class="btn btn-outline-primary">
-                                <i class="fas fa-arrow-left me-2"></i>Back to Movies
-                            </a>
-                            <a href="/mdb/" class="btn btn-outline-secondary">
-                                <i class="fas fa-home me-2"></i>Home
-                            </a>
+                        <h6 class="card-title text-white mb-3"><i class="fas fa-chart-bar me-2"></i>Statistics</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background: rgba(255,255,255,0.1);">
+                            <span class="text-white"><i class="fas fa-comments me-2" style="color: #667eea;"></i>Comments</span>
+                            <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><%= blogs ? blogs.length : 0 %></span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Movie Stats -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-chart-bar me-2"></i>Statistics
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="stat-item d-flex justify-content-between align-items-center mb-2">
-                            <span><i class="fas fa-blog me-2 text-info"></i>Blogs</span>
-                            <span class="badge bg-info"><%= blogs ? blogs.length : 0 %></span>
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background: rgba(255,255,255,0.1);">
+                            <span class="text-white"><i class="fas fa-star me-2" style="color: #f5576c;"></i>Ratings</span>
+                            <span class="badge" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"><%= ratings.length %></span>
                         </div>
-                        <div class="stat-item d-flex justify-content-between align-items-center mb-2">
-                            <span><i class="fas fa-star me-2 text-warning"></i>Avg Rating</span>
-                            <span class="badge bg-warning"><%= avgRating %>⭐ (<%= ratingCount %>)</span>
-                        </div>
-                        <div class="stat-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-comments me-2 text-success"></i>Comments</span>
-                            <span class="badge bg-success"><%= commentCount %></span>
+                        <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background: rgba(255,255,255,0.1);">
+                            <span class="text-white"><i class="fas fa-chart-line me-2" style="color: #4facfe;"></i>Avg Rating</span>
+                            <span class="badge" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"><%= avgRating %>⭐</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Edit Rating Modal -->
+        <% if (userRating) { %>
+        <div class="modal fade text-dark" id="editRatingModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form action="/mdb/ratings/edit/<%= userRating._id %>" method="POST">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Rating</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Rating</label>
+                                <select name="rating" class="form-select">
+                                    <% for(let i=1; i<=10; i++) { %>
+                                        <option value="<%= i %>" <%= userRating.rating === i ? 'selected' : '' %>><%= i %></option>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Review</label>
+                                <textarea name="review" class="form-control" rows="3"><%= userRating.review %></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <% } %>
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- Watch Movie Modal -->
+<div class="modal fade" id="watchMovieModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-0">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title">
+                    <i class="fas fa-film me-2"></i>Watching: <%= movie.name %>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-black">
+                <div class="ratio ratio-16x9">
+                    <!-- Use movie.videoUrl if available, otherwise a placeholder -->
+                    <% if(movie.videoUrl) { %>
+                        <iframe 
+                            src="<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.replace('youtube.com/watch?v=', 'youtube.com/embed/') : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.replace('youtu.be/', 'youtube.com/embed/') : movie.videoUrl %>?autoplay=1" 
+                            title="<%= movie.name %>"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    <% } else { %>
+                        <!-- Placeholder Video (Big Buck Bunny) -->
+                        <video controls autoplay>
+                            <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Stop video when modal is closed
+    const watchModal = document.getElementById('watchMovieModal');
+    if (watchModal) {
+        watchModal.addEventListener('hidden.bs.modal', function () {
+            const iframe = this.querySelector('iframe');
+            const video = this.querySelector('video');
+            if (iframe) {
+                const src = iframe.src;
+                iframe.src = src; // Reset src to stop playback
+            }
+            if (video) {
+                video.pause();
+            }
+        });
+    }
+</script>

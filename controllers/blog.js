@@ -15,11 +15,13 @@ const addBlog = (req, res) => {
     newBlog.user = req.user
     newBlog.title = req.body.title
     newBlog.content = req.body.content
+    newBlog.author = req.user.name // Ensure author name is saved if schema uses it
     
     Movie.findOne({ name: req.body.name }).then(movie => {
         newBlog.movie = movie
         newBlog.save().then(() => {
-            res.redirect('/mdb/movies')
+            // Redirect back to the specific movie page
+            res.redirect(`/mdb/movies/${movie.name}`)
         })
     })
 }
@@ -29,16 +31,19 @@ const editBlog = (req, res) => {
         blog.title = req.body.title
         blog.content = req.body.content
         blog.save().then(() => {
-            res.redirect('/mdb/movies')
+            // Redirect back to the specific movie page
+            res.redirect(`/mdb/movies/${blog.movie.name}`)
         })
     })
 }
 
 const deleteBlog = (req, res) => {
     Blog.findById(req.body.id).then(blog => {
+        const movieName = blog.movie.name;
         Comment.deleteMany({ blog:blog._id }).then(() => {
             blog.remove().then(() => {
-                res.redirect('/mdb/movies')
+                // Redirect back to the specific movie page
+                res.redirect(`/mdb/movies/${movieName}`)
             })
         })
     })

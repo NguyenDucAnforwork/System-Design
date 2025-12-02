@@ -63,9 +63,9 @@ router.post(
   handleMovieAdd
 );
 
-router.get('/', ensureAuthenticated, getAllMovies);
+router.get('/', ensureAuthenticated, getAllMovies); // GET request cua mdb/movies
 router.get('/:name', ensureAuthenticated, getMovie);
-router.get('/delete/:name', ensureAuthenticated, deleteMovie);
+router.get('/delete/:name', ensureAuthenticated, deleteMovie); // GET request cua mdb/movies/delete/<movie_name>
 
 router.get('/edit/:name', ensureAuthenticated, editMovie);
 

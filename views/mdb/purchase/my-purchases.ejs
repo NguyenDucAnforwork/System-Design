@@ -1,0 +1,30 @@
+<div class="container mt-4">
+    <h2 class="text-white mb-4"><i class="fas fa-shopping-bag me-2"></i>My Purchases</h2>
+    
+    <% if (purchases.length === 0) { %>
+        <div class="alert alert-info glass-effect text-white border-0">
+            You haven't purchased any movies yet. <a href="/mdb/home" class="text-warning">Browse movies</a>
+        </div>
+    <% } else { %>
+        <div class="row row-cols-1 row-cols-md-4 g-4">
+            <% purchases.forEach(purchase => { %>
+                <div class="col">
+                    <div class="card h-100 glass-effect text-white movie-card">
+                        <img src="/uploads/movies/<%= purchase.movie.poster %>" class="card-img-top" alt="<%= purchase.movie.title %>" style="height: 300px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate"><%= purchase.movie.title %></h5>
+                            <p class="card-text small text-muted">
+                                Purchased on: <%= purchase.purchaseDate.toLocaleDateString() %>
+                            </p>
+                            <div class="d-grid">
+                                <a href="/mdb/movies/<%= purchase.movie._id %>" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-play me-1"></i> Watch
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

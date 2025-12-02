@@ -1,0 +1,114 @@
+<div class="content-wrapper" style="margin-top: 100px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="glass-card text-center py-5">
+                    <h1 class="display-4 mb-3">
+                        <i class="fas fa-shield-alt me-3" style="color: #667eea;"></i>Admin Dashboard
+                    </h1>
+                    <p class="lead text-white-50">Manage your movie database system</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Cards -->
+        <div class="row g-4">
+            <!-- Manage Users Card -->
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg h-100" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%); backdrop-filter: blur(10px);">
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4">
+                            <i class="fas fa-users fa-5x" style="color: #667eea;"></i>
+                        </div>
+                        <h3 class="card-title text-white mb-3">Manage Users</h3>
+                        <p class="text-white-50 mb-4">
+                            View, create, update, and delete user accounts. Manage user permissions and monitor user activities.
+                        </p>
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-success me-2"></i>View all users</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-success me-2"></i>Update user information</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-success me-2"></i>Delete user accounts</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-success me-2"></i>Monitor user statistics</li>
+                        </ul>
+                        <a href="/admin/users" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                            <i class="fas fa-users-cog me-2"></i>Manage Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Movies Card -->
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg h-100" style="background: linear-gradient(135deg, rgba(240, 147, 251, 0.2) 0%, rgba(245, 87, 108, 0.2) 100%); backdrop-filter: blur(10px);">
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4">
+                            <i class="fas fa-film fa-5x" style="color: #f5576c;"></i>
+                        </div>
+                        <h3 class="card-title text-white mb-3">Manage Movies</h3>
+                        <p class="text-white-50 mb-4">
+                            Add new movies, update movie details, delete movies, and manage the entire movie catalog.
+                        </p>
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-warning me-2"></i>Add new movies</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-warning me-2"></i>Update movie details</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-warning me-2"></i>Delete movies</li>
+                            <li class="text-white-50 mb-2"><i class="fas fa-check-circle text-warning me-2"></i>View movie statistics</li>
+                        </ul>
+                        <a href="/admin/movies" class="btn btn-lg w-100" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+                            <i class="fas fa-video me-2"></i>Manage Movies
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, rgba(67, 233, 123, 0.2) 0%, rgba(56, 249, 215, 0.2) 100%); backdrop-filter: blur(10px);">
+                    <div class="card-body p-4">
+                        <h4 class="text-white mb-4"><i class="fas fa-chart-line me-2"></i>System Overview</h4>
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                                    <h2 class="text-white mb-2"><%= stats.totalUsers || 0 %></h2>
+                                    <p class="text-white-50 mb-0"><i class="fas fa-users me-2"></i>Total Users</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                                    <h2 class="text-white mb-2"><%= stats.totalMovies || 0 %></h2>
+                                    <p class="text-white-50 mb-0"><i class="fas fa-film me-2"></i>Total Movies</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                                    <h2 class="text-white mb-2"><%= stats.totalRatings || 0 %></h2>
+                                    <p class="text-white-50 mb-0"><i class="fas fa-star me-2"></i>Total Ratings</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                                    <h2 class="text-white mb-2"><%= stats.totalComments || 0 %></h2>
+                                    <p class="text-white-50 mb-0"><i class="fas fa-comments me-2"></i>Total Comments</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <a href="/mdb/" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

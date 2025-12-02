@@ -127,5 +127,70 @@ const deleteYourRating = (req, res) => {
     })
 }
 
+const editRatingFromMoviePage = async (req, res) => {
+    try {
+        const rating = await Rating.findById(req.params.id).populate('movie');
+        
+        if (!rating) {
+            req.flash('error', 'Rating not found');
+            return res.redirect('back');
+        }
 
-module.exports = { getRatings, addRating, getYourRatings, editYourRating, deleteYourRating }
+        // Check authorization: User must own the rating
+        if (rating.user.toString() !== req.user._id.toString()) {
+            req.flash('error', 'Unauthorized');
+            return res.redirect(`/mdb/movies/${rating.movie.name}`);
+        }
+
+        rating.rating = req.body.rating;
+        rating.review = req.body.review;
+        await rating.save();
+
+        req.flash('success', 'Review updated successfully');
+        res.redirect(`/mdb/movies/${rating.movie.name}`);
+    } catch (err) {
+        console.error(err);
+        req.flash('error', 'Server error');
+        res.redirect('back');
+    }
+};
+
+const deleteRatingFromMoviePage = async (req, res) => {
+    try {
+        const rating = await Rating.findById(req.params.id).populate('movie');
+        
+        if (!rating) {
+            req.flash('error', 'Rating not found');
+            return res.redirect('back');
+        }
+
+        // Check authorization: User must own the rating OR be admin
+        const isOwner = rating.user.toString() === req.user._id.toString();
+        const isAdmin = req.user.username === 'admin'; // Hardcoded admin check as per requirement
+
+        if (!isOwner && !isAdmin) {
+            req.flash('error', 'Unauthorized');
+            return res.redirect(`/mdb/movies/${rating.movie.name}`);
+        }
+
+        const movieName = rating.movie.name;
+        await Rating.deleteOne({ _id: req.params.id });
+
+        req.flash('success', 'Review deleted successfully');
+        res.redirect(`/mdb/movies/${movieName}`);
+    } catch (err) {
+        console.error(err);
+        req.flash('error', 'Server error');
+        res.redirect('back');
+    }
+};
+
+module.exports = { 
+    getRatings, 
+    addRating, 
+    getYourRatings, 
+    editYourRating, 
+    deleteYourRating,
+    editRatingFromMoviePage,
+    deleteRatingFromMoviePage
+}

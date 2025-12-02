@@ -1,0 +1,145 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="glass-card p-0 overflow-hidden">
+                <div class="row g-0">
+                    <!-- Movie Details Column -->
+                    <div class="col-md-5 position-relative">
+                        <div class="h-100">
+                            <img src="/uploads/movies/<%= movie.poster %>" 
+                                 class="img-fluid w-100 h-100" 
+                                 style="object-fit: cover; min-height: 400px;" 
+                                 alt="<%= movie.title %>">
+                            <div class="position-absolute bottom-0 start-0 w-100 p-3" 
+                                 style="background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);">
+                                <h3 class="text-white mb-1"><%= movie.title %></h3>
+                                <p class="text-white-50 mb-0">
+                                    <span class="badge bg-warning text-dark me-2"><%= movie.rating || 'N/A' %></span>
+                                    <%= movie.year %> • <%= movie.genre %>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Form Column -->
+                    <div class="col-md-7">
+                        <div class="p-4 p-md-5">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="mb-0">Checkout</h4>
+                                <span class="badge bg-primary rounded-pill">Secure Payment</span>
+                            </div>
+
+                            <div class="card bg-transparent border border-light mb-4">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-white-50">Total Amount</small>
+                                        <h2 class="mb-0 text-warning">$<%= price %></h2>
+                                    </div>
+                                    <i class="fas fa-tag fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+
+                            <form action="/mdb/purchase/<%= movie._id %>" method="POST" id="paymentForm">
+                                <h5 class="mb-3">Select Payment Method</h5>
+                                
+                                <div class="d-grid gap-3 mb-4">
+                                    <label class="btn btn-outline-light text-start p-3 position-relative payment-option">
+                                        <input type="radio" name="paymentMethod" value="credit_card" class="btn-check" checked>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-credit-card fa-2x me-3 text-info"></i>
+                                            <div>
+                                                <div class="fw-bold">Credit / Debit Card</div>
+                                                <small class="text-white-50">Visa, Mastercard, Amex</small>
+                                            </div>
+                                            <i class="fas fa-check-circle position-absolute top-50 end-0 translate-middle-y me-3 text-success check-icon"></i>
+                                        </div>
+                                    </label>
+
+                                    <label class="btn btn-outline-light text-start p-3 position-relative payment-option">
+                                        <input type="radio" name="paymentMethod" value="paypal" class="btn-check">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fab fa-paypal fa-2x me-3 text-primary"></i>
+                                            <div>
+                                                <div class="fw-bold">PayPal</div>
+                                                <small class="text-white-50">Fast and secure checkout</small>
+                                            </div>
+                                            <i class="fas fa-check-circle position-absolute top-50 end-0 translate-middle-y me-3 text-success check-icon" style="display: none;"></i>
+                                        </div>
+                                    </label>
+
+                                    <label class="btn btn-outline-light text-start p-3 position-relative payment-option">
+                                        <input type="radio" name="paymentMethod" value="wallet" class="btn-check">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-wallet fa-2x me-3 text-warning"></i>
+                                            <div>
+                                                <div class="fw-bold">My Wallet</div>
+                                                <small class="text-white-50">Use your account balance</small>
+                                            </div>
+                                            <i class="fas fa-check-circle position-absolute top-50 end-0 translate-middle-y me-3 text-success check-icon" style="display: none;"></i>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg py-3 shadow-lg">
+                                        <i class="fas fa-lock me-2"></i>Pay $<%= price %>
+                                    </button>
+                                    <a href="/mdb/movies/<%= movie._id %>" class="btn btn-link text-white-50 text-decoration-none text-center">
+                                        Cancel Transaction
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-option {
+        border: 1px solid rgba(255,255,255,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .payment-option:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.4);
+    }
+
+    .btn-check:checked + div .check-icon {
+        display: block !important;
+    }
+</style>
+
+<script>
+    // Simple script to handle visual selection state
+    document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
+        input.addEventListener('change', function() {
+            // Reset all icons
+            document.querySelectorAll('.check-icon').forEach(icon => icon.style.display = 'none');
+            // Show icon for selected
+            if(this.checked) {
+                this.nextElementSibling.querySelector('.check-icon').style.display = 'block';
+            }
+            
+            // Update border colors
+            document.querySelectorAll('.payment-option').forEach(lbl => {
+                lbl.classList.remove('border-success', 'bg-white', 'bg-opacity-10');
+                lbl.classList.add('border-light');
+            });
+            
+            if(this.checked) {
+                this.closest('label').classList.remove('border-light');
+                this.closest('label').classList.add('border-success', 'bg-white', 'bg-opacity-10');
+            }
+        });
+    });
+    
+    // Trigger change on load to set initial state
+    const checkedInput = document.querySelector('input[name="paymentMethod"]:checked');
+    if(checkedInput) {
+        checkedInput.dispatchEvent(new Event('change'));
+    }
+</script>

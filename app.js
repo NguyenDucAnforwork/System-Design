@@ -11,7 +11,7 @@ dotenv.config();
 
 const db = process.env.DB
 const app = express()
-const port = process.env.PORT || 3000
+const port = process.env.PORT || 3001
 
 
 mongoose.connect(db, { useNewUrlParser: true, useUnifiedTopology: true })
@@ -49,7 +49,9 @@ app.use('/', require('./routes/index'))
 app.use('/auth', require('./routes/auth'))
 app.use('/uploads', express.static('public/uploads'));
 
+app.use('/admin', require('./routes/admin'))
 app.use('/mdb', require('./routes/mdb'))
+app.use('/mdb', require('./routes/purchase'))
 app.use('/wishlist', require('./routes/wishlist'))
 app.use('/recommendations', require('./routes/recommendation'))
 
