@@ -50,11 +50,13 @@ const bindThumbnailToBody = (req, _res, next) => {
 };
 /* --------------------------------------------------------------------- */
 
+// IMPORTANT: Specific routes MUST come BEFORE dynamic routes like /:name
+
+// Add movie routes (specific)
 router.get('/addMovie', ensureAuthenticated, (req, res) => {
   res.render('mdb/movie/addMovie');
 });
 
-// ⬇️ nhận file 'thumbnail' khi thêm mới
 router.post(
   '/addMovie',
   ensureAuthenticated,
@@ -63,13 +65,11 @@ router.post(
   handleMovieAdd
 );
 
-router.get('/', ensureAuthenticated, getAllMovies); // GET request cua mdb/movies
-router.get('/:name', ensureAuthenticated, getMovie);
-router.get('/delete/:name', ensureAuthenticated, deleteMovie); // GET request cua mdb/movies/delete/<movie_name>
+// Delete and edit routes (specific with :name but with prefix)
+router.get('/delete/:name', ensureAuthenticated, deleteMovie);
 
 router.get('/edit/:name', ensureAuthenticated, editMovie);
 
-// ⬇️ nhận file 'thumbnail' khi chỉnh sửa
 router.post(
   '/edit/:name',
   ensureAuthenticated,
@@ -78,12 +78,21 @@ router.post(
   editMovieSubmit
 );
 
+// Rating routes (specific with suffix)
 router.get('/:name/ratings', ensureAuthenticated, getRatings);
 router.post('/:name/ratings', ensureAuthenticated, addRating);
 
+// Blog routes (specific with suffix)
 router.post('/:name/blog', ensureAuthenticated, getBlog);
 router.post('/:name/blog/add', ensureAuthenticated, addBlog);
 
+// Comment routes
 router.post('/comment', ensureAuthenticated, addComment);
+
+// List all movies (root path)
+router.get('/', ensureAuthenticated, getAllMovies);
+
+// Get single movie details (MUST BE LAST - catches everything else)
+router.get('/:name', ensureAuthenticated, getMovie);
 
 module.exports = router;

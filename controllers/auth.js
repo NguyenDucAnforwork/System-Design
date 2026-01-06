@@ -6,6 +6,89 @@ const crypto = require('crypto')
 // For demo purposes - in production use email service like SendGrid, Nodemailer, etc.
 const tempResetCodes = new Map(); // Store reset codes temporarily
 
+// LoginController class
+class LoginController {
+    constructor() {
+        this.userRepo = User; // UserRepository
+        this.hashService = bcrypt; // Hash service
+    }
+
+    // getLogin() - Show login page
+    getLogin(req, res) {
+        res.render('auth/login', {
+            pageTitle: 'Login',
+            path: '/auth/login'
+        });
+    }
+
+    // postLogin() - Handle login submission
+    postLogin(req, res, next) {
+        passport.authenticate('local', {
+            successRedirect: '/mdb',
+            failureRedirect: '/auth/login',
+            failureFlash: true,
+        })(req, res, next);
+    }
+
+    // validate() - Validate login credentials
+    validate(username, password) {
+        if (!username || !password) {
+            return { isValid: false, message: 'Please fill in all fields' };
+        }
+        if (password.length < 6) {
+            return { isValid: false, message: 'Password must be at least 6 characters' };
+        }
+        return { isValid: true };
+    }
+}
+
+// ResetPasswordController class
+class ResetPasswordController {
+    constructor() {
+        this.userRepo = User; // UserRepository
+        this.tokenGenerator = crypto; // Token generator
+    }
+
+    // showReset() - Show reset password page
+    showReset(req, res) {
+        res.render('auth/reset-password', {
+            pageTitle: 'Reset Password',
+            path: '/auth/reset-password',
+            step: 'request'
+        });
+    }
+
+    // tokenGenerated() - Generate reset token
+    tokenGenerated() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    // sendResetCodeEmail() - Send reset code via email
+    sendResetCodeEmail(email, code) {
+        // In production, use email service like SendGrid, Nodemailer, etc.
+        console.log(`Reset code sent to ${email}: ${code}`);
+        return true;
+    }
+
+    // validatePasswordviewPass() - Validate password
+    validatePasswordviewPass(password, confirmPassword) {
+        if (!password || !confirmPassword) {
+            return { isValid: false, message: 'Please fill in all password fields' };
+        }
+        if (password !== confirmPassword) {
+            return { isValid: false, message: 'Passwords do not match' };
+        }
+        if (password.length < 6) {
+            return { isValid: false, message: 'Password must be at least 6 characters' };
+        }
+        return { isValid: true };
+    }
+}
+
+// Initialize controllers
+const loginController = new LoginController();
+const resetPasswordController = new ResetPasswordController();
+
 const handleSignup = (req, res) => {
     const { name, email, username, password, password2 } = req.body;
     let errors = [];
@@ -75,11 +158,8 @@ function handleLogin(req, res, next) {
 }
 */
 const handleLogin = (req, res, next) => {
-    passport.authenticate('local', {
-        successRedirect: '/mdb',
-        failureRedirect: '/auth/login',
-        failureFlash: true,
-    })(req, res, next);
+    // Use LoginController
+    loginController.postLogin(req, res, next);
 }
 
 
@@ -107,8 +187,8 @@ const handleForgotPassword = async (req, res) => {
             return res.redirect('/auth/login');
         }
 
-        // Generate reset code (6-digit number)
-        const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+        // Use ResetPasswordController to generate token
+        const resetCode = resetPasswordController.tokenGenerated();
         
         // Store reset code temporarily (expires in 15 minutes)
         tempResetCodes.set(username, {
@@ -117,8 +197,8 @@ const handleForgotPassword = async (req, res) => {
             userId: user._id
         });
 
-        // In production, send email here
-        console.log(`Reset code for username: ${username} (email: ${user.email}): ${resetCode}`);
+        // Send reset code email
+        resetPasswordController.sendResetCodeEmail(user.email, resetCode);
         
         req.flash('success_msg', `Reset code sent! For demo: ${resetCode}`);
         res.render('auth/reset-password', { username: username, step: 'verify' });
@@ -169,26 +249,9 @@ const handleVerifyResetCode = async (req, res) => {
         }
 
         // Validate new password
-        if (!newPassword || !confirmPassword) {
-            req.flash('error', 'Please fill in all password fields');
-            return res.render('auth/reset-password', { 
-                username: username, 
-                resetCode: resetCode,
-                step: 'reset' 
-            });
-        }
-
-        if (newPassword !== confirmPassword) {
-            req.flash('error', 'Passwords do not match');
-            return res.render('auth/reset-password', { 
-                username: username, 
-                resetCode: resetCode,
-                step: 'reset' 
-            });
-        }
-
-        if (newPassword.length < 6) {
-            req.flash('error', 'Password must be at least 6 characters');
+        const validation = resetPasswordController.validatePasswordviewPass(newPassword, confirmPassword);
+        if (!validation.isValid) {
+            req.flash('error', validation.message);
             return res.render('auth/reset-password', { 
                 username: username, 
                 resetCode: resetCode,
@@ -231,5 +294,13 @@ const handleVerifyResetCode = async (req, res) => {
 
 
 module.exports = {
-    handleLogout, handleLogin, handleSignup, handleForgotPassword, handleVerifyResetCode
+    handleLogout, 
+    handleLogin, 
+    handleSignup, 
+    handleForgotPassword, 
+    handleVerifyResetCode,
+    LoginController,
+    ResetPasswordController,
+    loginController,
+    resetPasswordController
 }

@@ -1,43 +1,118 @@
 const { Rating } = require('../models/rating')
 const { Movie } = require('../models/movie')
 
-const getRatings = async (req, res) => {
-    try {
-        const movie = await Movie.findOne({ name: req.params.name });
-        if (!movie) {
-            req.flash('error', 'Movie not found');
-            return res.redirect('/mdb/movies');
-        }
-
-        const ratings = await Rating.find({ movie }).populate('user');
-
-        const UserRated = () => {
-            for(let rating of ratings){
-                if(rating.user.username == req.user.username) {
-                    return true
-                }
-            }
-            return false
-        }
-
-        let ratingSum = 0
-        for(let rating of ratings) {
-            ratingSum += rating.rating
-        }
-
-        res.render('mdb/rating/movieRating', 
-        { 
-            movie, 
-            user: req.user, 
-            ratings, 
-            UserRated: UserRated(),
-            avgRating: ratings.length == 0 ? 0 : ratingSum / ratings.length
-        });
-    } catch (error) {
-        console.error('Error in getRatings:', error);
-        req.flash('error', 'Error loading ratings');
-        res.redirect('/mdb/movies');
+// RatingController class
+class RatingController {
+    constructor() {
+        this.ratingRepo = Rating; // RatingRepository
     }
+
+    // ratingPage() - Show rating page
+    async ratingPage(req, res) {
+        try {
+            const movie = await Movie.findOne({ name: req.params.name });
+            if (!movie) {
+                req.flash('error', 'Movie not found');
+                return res.redirect('/mdb/movies');
+            }
+
+            const ratings = await this.ratingRepo.find({ movie }).populate('user');
+
+            const UserRated = () => {
+                for(let rating of ratings){
+                    if(rating.user.username == req.user.username) {
+                        return true
+                    }
+                }
+                return false
+            }
+
+            let ratingSum = 0
+            for(let rating of ratings) {
+                ratingSum += rating.rating
+            }
+
+            res.render('mdb/rating/movieRating', 
+            { 
+                movie, 
+                user: req.user, 
+                ratings, 
+                UserRated: UserRated(),
+                avgRating: ratings.length == 0 ? 0 : ratingSum / ratings.length
+            });
+        } catch (error) {
+            console.error('Error in getRatings:', error);
+            req.flash('error', 'Error loading ratings');
+            res.redirect('/mdb/movies');
+        }
+    }
+
+    // getAllRatingsByUser() - Get all user ratings
+    async getAllRatingsByUser(userId) {
+        return await this.ratingRepo.find({ user: userId }).populate('movie');
+    }
+
+    // addRating() - Add rating to movie
+    async addRating(req, res, ratingData) {
+        try {
+            console.log('=== Add Rating Debug ===');
+            console.log('User:', req.user.username);
+            console.log('Movie name:', req.params.name);
+            console.log('Rating:', ratingData.rating);
+            console.log('Review:', ratingData.review);
+
+            const movie = await Movie.findOne({ name: req.params.name });
+            if (!movie) {
+                req.flash('error', 'Movie not found');
+                return res.redirect('/mdb/movies');
+            }
+
+            const existingRating = await this.ratingRepo.findOne({ 
+                user: req.user._id, 
+                movie: movie._id 
+            });
+
+            if (existingRating) {
+                req.flash('error', 'You have already rated this movie');
+                return res.redirect(`/mdb/movies/${req.params.name}`);
+            }
+
+            const newRating = new this.ratingRepo({
+                user: req.user._id,
+                rating: ratingData.rating,
+                review: ratingData.review,
+                movie: movie._id
+            });
+
+            await newRating.save();
+            console.log('Rating saved successfully:', newRating);
+            
+            req.flash('success', 'Rating added successfully!');
+            res.redirect(`/mdb/movies/${req.params.name}`);
+        } catch (error) {
+            console.error('Error in addRating:', error);
+            req.flash('error', 'Error adding rating');
+            res.redirect(`/mdb/movies/${req.params.name}`);
+        }
+    }
+
+    // updateRatingByUser() - Update rating
+    async updateRatingByUser(ratingId, newRating, newReview) {
+        const rating = await this.ratingRepo.findById(ratingId);
+        if (rating) {
+            rating.rating = newRating;
+            rating.review = newReview;
+            await rating.save();
+            return rating;
+        }
+        return null;
+    }
+}
+
+const ratingController = new RatingController();
+
+const getRatings = async (req, res) => {
+    await ratingController.ratingPage(req, res);
 }
 
 const addRating = async (req, res) => {
@@ -192,5 +267,7 @@ module.exports = {
     editYourRating, 
     deleteYourRating,
     editRatingFromMoviePage,
-    deleteRatingFromMoviePage
+    deleteRatingFromMoviePage,
+    RatingController,
+    ratingController
 }

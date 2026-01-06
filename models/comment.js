@@ -16,10 +16,21 @@ const CommentSchema = new Schema({
         type: mongoose.Schema.Types.ObjectID,
         required: true,
         ref: 'Blog'
+    },
+    date: { // From diagram (alias for createdAt)
+        type: Date,
+        get: function() { return this.createdAt; }
     }
 }, {
     timestamps: true
 })
+
+// Comment methods from diagram
+CommentSchema.methods.edit = function(newContent) {
+    // Edit comment
+    this.comment = newContent;
+    return this.save();
+};
 
 const Comment = mongoose.model('Comment', CommentSchema)
 

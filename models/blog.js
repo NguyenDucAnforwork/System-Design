@@ -27,6 +27,13 @@ const BlogSchema = new Schema({
     }
 )
 
+// Blog methods from diagram
+BlogSchema.methods.publish = function() {
+    // Publish blog
+    console.log(`Publishing blog: ${this.title}`);
+    return this.save();
+};
+
 const Blog = mongoose.model('Blog', BlogSchema)
 
 module.exports = { BlogSchema, Blog }

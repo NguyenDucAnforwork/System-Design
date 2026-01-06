@@ -1,50 +1,76 @@
 const { Wishlist } = require('../models/wishlist')
 const { Movie } = require('../models/movie')
 
-const addToWishlist = async (req, res) => {
-    try {
-        const { movieId } = req.params
-        const userId = req.user._id
+// WishlistController class
+class WishlistController {
+    constructor() {
+        this.wishlistRepo = Wishlist; // WishlistRepository
+    }
 
-        // Check if already in wishlist
-        const existingWishlist = await Wishlist.findOne({ user: userId, movie: movieId })
-        
-        if (existingWishlist) {
-            req.flash('info', 'Movie is already in your wishlist!')
-            return res.redirect('back')
+    // addToWishlistMovie() - Add movie to wishlist
+    async addToWishlistMovie(req, res) {
+        try {
+            const { movieId } = req.params;
+            const userId = req.user._id;
+
+            const existingWishlist = await this.wishlistRepo.findOne({ user: userId, movie: movieId });
+            
+            if (existingWishlist) {
+                req.flash('info', 'Movie is already in your wishlist!');
+                return res.redirect('back');
+            }
+
+            const wishlistItem = new this.wishlistRepo({
+                user: userId,
+                movie: movieId
+            });
+
+            await wishlistItem.save();
+            req.flash('success', 'Movie added to wishlist!');
+            res.redirect('back');
+        } catch (error) {
+            console.error(error);
+            req.flash('error', 'Error adding to wishlist');
+            res.redirect('back');
         }
+    }
 
-        // Add to wishlist
-        const wishlistItem = new Wishlist({
-            user: userId,
-            movie: movieId
-        })
+    // checkWishlistMovie() - Check if movie is in wishlist
+    async checkWishlistMovie(userId, movieId) {
+        try {
+            const wishlistItem = await this.wishlistRepo.findOne({ user: userId, movie: movieId });
+            return !!wishlistItem;
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
+    }
 
-        await wishlistItem.save()
-        req.flash('success', 'Movie added to wishlist!')
-        res.redirect('back')
+    // deleteWishlistByUser() - Remove movie from wishlist
+    async deleteWishlistByUser(req, res) {
+        try {
+            const { movieId } = req.params;
+            const userId = req.user._id;
 
-    } catch (error) {
-        console.error(error)
-        req.flash('error', 'Error adding to wishlist')
-        res.redirect('back')
+            await this.wishlistRepo.findOneAndDelete({ user: userId, movie: movieId });
+            req.flash('success', 'Movie removed from wishlist!');
+            res.redirect('back');
+        } catch (error) {
+            console.error(error);
+            req.flash('error', 'Error removing from wishlist');
+            res.redirect('back');
+        }
     }
 }
 
+const wishlistController = new WishlistController();
+
+const addToWishlist = async (req, res) => {
+    await wishlistController.addToWishlistMovie(req, res);
+}
+
 const removeFromWishlist = async (req, res) => {
-    try {
-        const { movieId } = req.params
-        const userId = req.user._id
-
-        await Wishlist.findOneAndDelete({ user: userId, movie: movieId })
-        req.flash('success', 'Movie removed from wishlist!')
-        res.redirect('back')
-
-    } catch (error) {
-        console.error(error)
-        req.flash('error', 'Error removing from wishlist')
-        res.redirect('back')
-    }
+    await wishlistController.deleteWishlistByUser(req, res);
 }
 
 const getUserWishlist = async (req, res) => {
@@ -68,18 +94,14 @@ const getUserWishlist = async (req, res) => {
 }
 
 const checkWishlistStatus = async (userId, movieId) => {
-    try {
-        const wishlistItem = await Wishlist.findOne({ user: userId, movie: movieId })
-        return !!wishlistItem
-    } catch (error) {
-        console.error(error)
-        return false
-    }
+    return await wishlistController.checkWishlistMovie(userId, movieId);
 }
 
 module.exports = {
     addToWishlist,
     removeFromWishlist,
     getUserWishlist,
-    checkWishlistStatus
+    checkWishlistStatus,
+    WishlistController,
+    wishlistController
 }

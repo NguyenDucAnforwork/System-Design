@@ -72,6 +72,11 @@
                         <div class="col-md-8">
                             <h1 class="display-5 mb-3">
                                 <i class="fas fa-film me-3"></i><%= movie.name %>
+                                <% if (typeof isPurchased !== 'undefined' && isPurchased) { %>
+                                    <span class="badge bg-success ms-2" style="font-size: 0.5em; vertical-align: middle;">
+                                        <i class="fas fa-check-circle me-1"></i>Purchased
+                                    </span>
+                                <% } %>
                             </h1>
                             <nav aria-label="breadcrumb">
                                 <ol class="breadcrumb">
@@ -103,6 +108,12 @@
                                     <button class="btn btn-success" title="Watch Movie" data-bs-toggle="modal" data-bs-target="#watchMovieModal">
                                         <i class="fas fa-play me-1"></i>Watch Now
                                     </button>
+                                    <form action="/mdb/purchase/cancel/<%= movie._id %>" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-warning" title="Cancel Purchase" 
+                                                onclick="return confirm('Are you sure you want to cancel the purchase of this movie?')">
+                                            <i class="fas fa-undo me-1"></i>Cancel Purchase
+                                        </button>
+                                    </form>
                                 <% } else { %>
                                     <a href="/mdb/purchase/<%= movie._id %>" class="btn btn-primary" title="Buy Movie">
                                         <i class="fas fa-shopping-cart me-1"></i>Buy Now
@@ -134,14 +145,44 @@
             <div class="col-lg-8">
                 <!-- Movie Video Player -->
                 <% if(movie.videoUrl) { %>
+                <%
+                    // Helper function to extract YouTube video ID
+                    function getYouTubeVideoId(url) {
+                        if (!url) return null;
+                        
+                        // Standard watch URL: youtube.com/watch?v=VIDEO_ID
+                        if (url.includes('youtube.com/watch?v=')) {
+                            const params = new URL(url).searchParams;
+                            return params.get('v');
+                        }
+                        
+                        // Short URL: youtu.be/VIDEO_ID
+                        if (url.includes('youtu.be/')) {
+                            const match = url.match(/youtu\.be\/([^?&#]+)/);
+                            return match ? match[1] : null;
+                        }
+                        
+                        // Embed URL: youtube.com/embed/VIDEO_ID
+                        if (url.includes('youtube.com/embed/')) {
+                            const match = url.match(/youtube\.com\/embed\/([^?&#]+)/);
+                            return match ? match[1] : null;
+                        }
+                        
+                        return null;
+                    }
+                    
+                    const videoId = getYouTubeVideoId(movie.videoUrl);
+                    const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}` : movie.videoUrl;
+                %>
                 <div class="card glass-card border-0 shadow-lg mb-4">
                     <div class="card-body p-0">
                         <div class="ratio ratio-16x9 rounded overflow-hidden">
                             <iframe 
-                                src="<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.replace('youtube.com/watch?v=', 'youtube.com/embed/') : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.replace('youtu.be/', 'youtube.com/embed/') : movie.videoUrl %>" 
+                                src="<%= embedUrl %>" 
                                 title="<%= movie.name %> - Video Player"
                                 frameborder="0" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
                                 allowfullscreen>
                             </iframe>
                         </div>
@@ -482,10 +523,41 @@
                 <div class="ratio ratio-16x9">
                     <!-- Use movie.videoUrl if available, otherwise a placeholder -->
                     <% if(movie.videoUrl) { %>
+                        <%
+                            // Helper function to extract YouTube video ID (same as above)
+                            function getYouTubeVideoId(url) {
+                                if (!url) return null;
+                                
+                                // Standard watch URL: youtube.com/watch?v=VIDEO_ID
+                                if (url.includes('youtube.com/watch?v=')) {
+                                    const params = new URL(url).searchParams;
+                                    return params.get('v');
+                                }
+                                
+                                // Short URL: youtu.be/VIDEO_ID
+                                if (url.includes('youtu.be/')) {
+                                    const match = url.match(/youtu\.be\/([^?&#]+)/);
+                                    return match ? match[1] : null;
+                                }
+                                
+                                // Embed URL: youtube.com/embed/VIDEO_ID
+                                if (url.includes('youtube.com/embed/')) {
+                                    const match = url.match(/youtube\.com\/embed\/([^?&#]+)/);
+                                    return match ? match[1] : null;
+                                }
+                                
+                                return null;
+                            }
+                            
+                            const modalVideoId = getYouTubeVideoId(movie.videoUrl);
+                            const modalEmbedUrl = modalVideoId ? `https://www.youtube.com/embed/${modalVideoId}?autoplay=1` : movie.videoUrl + '?autoplay=1';
+                        %>
                         <iframe 
-                            src="<%= movie.videoUrl.includes('youtube.com/watch?v=') ? movie.videoUrl.replace('youtube.com/watch?v=', 'youtube.com/embed/') : movie.videoUrl.includes('youtu.be/') ? movie.videoUrl.replace('youtu.be/', 'youtube.com/embed/') : movie.videoUrl %>?autoplay=1" 
+                            src="<%= modalEmbedUrl %>" 
                             title="<%= movie.name %>"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin"
                             allowfullscreen>
                         </iframe>
                     <% } else { %>
